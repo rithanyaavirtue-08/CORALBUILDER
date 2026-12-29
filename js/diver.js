@@ -18,6 +18,11 @@
       this.y = y;
       this.vx = 0;
       this.vy = 0;
+      this.currentDriftVx = 0;
+      this.currentDriftVy = 0;
+      this.knockbackVx = 0;
+      this.knockbackVy = 0;
+      this.hitCooldown = 0;
 
       this.facing = 1; // 1 = right, -1 = left
       this.tilt = 0;
@@ -29,8 +34,27 @@
       this.onSpawnBubble = options.onSpawnBubble || null;
     }
 
+    applyImpulse(vx, vy) {
+      this.knockbackVx = vx;
+      this.knockbackVy = vy;
+      this.hitCooldown = Config.diver.hitCooldownSeconds || 0.9;
+    }
+
+    resetMotion() {
+      this.vx = 0;
+      this.vy = 0;
+      this.currentDriftVx = 0;
+      this.currentDriftVy = 0;
+      this.knockbackVx = 0;
+      this.knockbackVy = 0;
+      this.hitCooldown = 0;
+    }
+
     update(dt, inputVector, bounds, currentForce = null) {
       this.time += dt;
+      if (this.hitCooldown > 0) {
+        this.hitCooldown = Math.max(0, this.hitCooldown - dt);
+      }
 
       const dirX = inputVector ? inputVector.x : 0;
       const dirY = inputVector ? inputVector.y : 0;
@@ -53,11 +77,28 @@
         if (Math.abs(this.vy) < 0.5) this.vy = 0;
       }
 
-      const currentVx = currentForce ? currentForce.vx || 0 : 0;
-      const currentVy = currentForce ? currentForce.vy || 0 : 0;
+      // Controlled ocean current influence (smoothed & bounded below diver swim speed)
+      const influence = isMoving
+        ? cfg.currentInfluenceMoving || 0.36
+        : cfg.currentInfluenceIdle || 0.58;
+      const maxDrift = cfg.maxCurrentDrift || 95;
+      const rawCurrentVx = currentForce ? (currentForce.vx || 0) * influence : 0;
+      const rawCurrentVy = currentForce ? (currentForce.vy || 0) * influence : 0;
+      const targetDriftVx = clamp(rawCurrentVx, -maxDrift, maxDrift);
+      const targetDriftVy = clamp(rawCurrentVy, -maxDrift * 0.6, maxDrift * 0.6);
 
-      this.x += (this.vx + currentVx * 0.55) * dt;
-      this.y += (this.vy + currentVy * 0.45) * dt;
+      this.currentDriftVx = lerp(this.currentDriftVx, targetDriftVx, dt * 5.5);
+      this.currentDriftVy = lerp(this.currentDriftVy, targetDriftVy, dt * 5.5);
+
+      // Decay obstacle bump knockback smoothly
+      const kbDamping = Math.exp(-(cfg.knockbackDrag || 7.5) * dt);
+      this.knockbackVx *= kbDamping;
+      this.knockbackVy *= kbDamping;
+      if (Math.abs(this.knockbackVx) < 0.5) this.knockbackVx = 0;
+      if (Math.abs(this.knockbackVy) < 0.5) this.knockbackVy = 0;
+
+      this.x += (this.vx + this.currentDriftVx + this.knockbackVx) * dt;
+      this.y += (this.vy + this.currentDriftVy + this.knockbackVy) * dt;
 
       this.clampToBounds(bounds);
 
@@ -153,6 +194,9 @@
       const isBlinking = this._blinkTimer < 0;
 
       ctx.save();
+      if (this.hitCooldown > 0) {
+        ctx.globalAlpha = 0.65 + 0.3 * Math.sin(this.time * 28);
+      }
       ctx.translate(this.x, drawY);
       ctx.scale(this.facing, 1);
       ctx.rotate(this.tilt);

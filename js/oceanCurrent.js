@@ -24,6 +24,7 @@
       this.vx = 0;
       this.vy = 0;
       this.streaks = [];
+      this.swirls = [];
       this._initStreaks();
     }
 
@@ -53,6 +54,10 @@
         streak.x *= scaleX;
         streak.y *= scaleY;
       }
+      for (const swirl of this.swirls) {
+        swirl.x *= scaleX;
+        swirl.y *= scaleY;
+      }
     }
 
     _initStreaks() {
@@ -64,6 +69,14 @@
         speedMult: randomRange(1.15, 1.9),
         phase: randomRange(0, Math.PI * 2),
         alpha: randomRange(0.14, 0.34),
+      }));
+
+      this.swirls = Array.from({ length: 7 }, (_, i) => ({
+        x: randomRange(60, Math.max(120, this.width - 60)),
+        y: randomRange(120, Math.max(180, this.height * 0.74)),
+        radius: randomRange(14, 24),
+        phase: i * 1.1,
+        alpha: randomRange(0.12, 0.24),
       }));
     }
 
@@ -102,6 +115,13 @@
 
         if (streak.y < minY) streak.y = maxY - 8;
         if (streak.y > maxY) streak.y = minY + 8;
+      }
+
+      for (const swirl of this.swirls) {
+        swirl.x += this.vx * 0.8 * dt;
+        swirl.y += this.vy * 0.35 * dt;
+        if (swirl.x > this.width + 40) swirl.x = -40;
+        if (swirl.x < -40) swirl.x = this.width + 40;
       }
     }
 
@@ -161,6 +181,16 @@
           ctx.arc(streak.x, streak.y, streak.thickness * 0.85, 0, Math.PI * 2);
           ctx.fill();
         }
+      }
+
+      // Flowing eddy swirl arcs carried by the current
+      for (const swirl of this.swirls) {
+        const spin = this.time * 2.2 * dir + swirl.phase;
+        ctx.strokeStyle = `rgba(160, 248, 255, ${swirl.alpha * (0.4 + intensity * 0.6)})`;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(swirl.x, swirl.y, swirl.radius, spin, spin + Math.PI * 1.15);
+        ctx.stroke();
       }
 
       ctx.restore();

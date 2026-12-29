@@ -51,6 +51,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Level 3 — Grand Barrier Rescue** (`js/config.js`, `js/damagedReef.js`): Expands into a large two-tier reef with **7 damaged sections** (`18` placement slots) requiring higher quantities across all 5 coral species, combined with stronger shifting ocean currents.
 - **Countdown Timer & Level Switcher** (`js/progression.js`, `js/game.js`, `js/main.js`, `index.html`, `css/style.css`): Adds a `90s` rescue countdown timer (`#timer-pill`) with warning/urgent colors, time-remaining score bonus, Time's Up retry modal, and an `L1`/`L2`/`L3` level bar so Level 1 always remains playable.
 
+### Phase 10 — Ocean Current Obstacles & Controlled Swimming
+- **Moving Underwater Obstacles** (`js/obstacles.js`): Animated drifting jellyfish and rotating spiky sea urchins patrol the midwater band in Levels 2 and 3, applying a bounded radial bump impulse and brief cooldown shimmer on diver contact.
+- **Controlled Ocean Current Physics** (`js/oceanCurrent.js`, `js/diver.js`): Adds flowing eddy swirls and smooth, bounded current drift (`maxCurrentDrift`) so the diver feels realistic water resistance while retaining full swimming authority against the current.
+
 ## Project Structure
 
 ```text
@@ -65,6 +69,7 @@ CORALBUILDER/
     ├── oceanCurrent.js
     ├── seabed.js
     ├── damagedReef.js
+    ├── obstacles.js
     ├── bubbles.js
     ├── input.js
     ├── diver.js

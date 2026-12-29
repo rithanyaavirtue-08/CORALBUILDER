@@ -49,6 +49,11 @@
       maxTiltRadians: 0.24,
       bubbleIntervalIdle: 1.1,
       bubbleIntervalMoving: 0.42,
+      currentInfluenceIdle: 0.58,
+      currentInfluenceMoving: 0.36,
+      maxCurrentDrift: 95,
+      hitCooldownSeconds: 0.9,
+      knockbackDrag: 7.5,
     },
     coralCatalog: [
       {
@@ -171,6 +176,8 @@
         name: "Calm Lagoon",
         subtitle: "Restore all 5 damaged reef sections to unlock Level 2.",
         hasCurrents: false,
+        hasObstacles: false,
+        obstacleCount: 0,
         timeLimitSeconds: null,
         coralCounts: {
           brain: 5,
@@ -186,6 +193,8 @@
         name: "Ocean Current Challenge",
         subtitle: "Swim against shifting ocean currents to restore the outer reef!",
         hasCurrents: true,
+        hasObstacles: true,
+        obstacleCount: 4,
         timeLimitSeconds: null,
         current: {
           baseSpeed: 105,
@@ -260,6 +269,8 @@
         name: "Grand Barrier Rescue",
         subtitle: "Restore all 7 large-reef sections before the countdown ends!",
         hasCurrents: true,
+        hasObstacles: true,
+        obstacleCount: 6,
         timeLimitSeconds: 90,
         current: {
           baseSpeed: 120,

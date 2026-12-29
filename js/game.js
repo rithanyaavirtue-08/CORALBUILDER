@@ -12,6 +12,7 @@
   const DamagedReef = CoralBuilder.DamagedReef;
   const CoralPlacement = CoralBuilder.CoralPlacement;
   const OceanCurrentSystem = CoralBuilder.OceanCurrentSystem;
+  const ObstacleSystem = CoralBuilder.ObstacleSystem;
   const ProgressionManager = CoralBuilder.ProgressionManager;
 
   class Game {
@@ -47,6 +48,11 @@
       this.background = new UnderwaterBackground(this.width, this.height);
       this.seabed = new SeabedEnvironment(this.width, this.height);
       this.oceanCurrent = new OceanCurrentSystem(this.width, this.height);
+      this.obstacles = new ObstacleSystem(
+        this.width,
+        this.height,
+        () => this.seabed.getSeabedTopY()
+      );
       this.progression = new ProgressionManager();
       this.damagedReef = new DamagedReef(
         this.width,
@@ -150,14 +156,17 @@
         Boolean(levelConfig.hasCurrents),
         levelConfig.current || null
       );
+      this.obstacles.configure(
+        Boolean(levelConfig.hasObstacles),
+        levelConfig.obstacleCount || 0
+      );
       this.placement.reset();
       this.input.clear();
       this.setPaused(false);
 
       this.diver.x = this.width * 0.5;
       this.diver.y = this.height * 0.48;
-      this.diver.vx = 0;
-      this.diver.vy = 0;
+      this.diver.resetMotion();
       this.diver.clampToBounds(this._getWorldBounds());
 
       this._lastCurrentLabel = "";
@@ -204,6 +213,13 @@
       }
       if (this.seabed) {
         this.seabed.resize(this.width, this.height);
+      }
+      if (this.obstacles && this.seabed) {
+        this.obstacles.resize(
+          this.width,
+          this.height,
+          () => this.seabed.getSeabedTopY()
+        );
       }
       if (this.damagedReef && this.seabed) {
         this.damagedReef.resize(
@@ -336,6 +352,16 @@
         this._getWorldBounds(),
         currentForce
       );
+      this.obstacles.update(dt, currentForce);
+      const hitResult = this.obstacles.checkDiverCollision(this.diver);
+      if (hitResult.hit && this.onFeedback) {
+        const label =
+          hitResult.obstacle.kind === "jellyfish"
+            ? "⚡ Jellyfish nudge! Swim clear!"
+            : "⚡ Urchin bump! Watch the current!";
+        this.onFeedback({ type: "incorrect", message: label });
+      }
+
       this.bubbles.update(dt);
       this.placement.update(dt);
     }
@@ -347,7 +373,7 @@
       // 1. Ocean depth gradient, surface shimmer, light rays, distant ridges, plankton
       this.background.render(ctx, this.seabed.getSeabedTopY());
 
-      // 2. Flowing ocean current streamlines (Level 2)
+      // 2. Flowing ocean current streamlines & eddies (Level 2+)
       this.oceanCurrent.render(ctx);
 
       // 3. Sculpted seabed, rocks, sea plants, and colorful reef corals
@@ -356,7 +382,10 @@
       // 4. Damaged reef sections, empty placement areas, & newly planted corals
       this.damagedReef.render(ctx, this.placement.getRenderState());
 
-      // 5. Cute underwater diver character
+      // 5. Moving underwater obstacles (jellyfish & spiky urchins)
+      this.obstacles.render(ctx);
+
+      // 6. Cute underwater diver character
       this.diver.render(ctx);
 
       // 6. Ambient, vent-emitted, and diver regulator rising bubbles
