@@ -93,6 +93,11 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
   - **Defeat**: Level 1 triggers defeat after `6` wrong-species mistakes (`too_many_mistakes`), while Levels 2, 3, and 4 trigger defeat on countdown timer expiration (`time_up` — `105s`, `90s`, `120s`), losing all `3` diver hearts to obstacles (`out_of_lives`), or depleting required corals (`out_of_corals`).
 - **Retry & Next Level Actions** (`js/main.js`, `index.html`): Displays clear **Victory!** and **Defeat** modals with **Next Level** (on Victory when unlocked), **Retry Level**, and **Back to Level 1** buttons.
 
+### Phase 18 — Main Menu, Level Selection & Sound Settings
+- **Main Menu Overlay** (`js/menu.js`, `index.html`, `css/style.css`): Adds a glassmorphic Main Menu over the live underwater reef with **Play**, **Level Selection**, **Instructions**, and **Sound Settings**, plus a **Menu** button in the top HUD and completion modal.
+- **Level Unlock Progression**: Enforces unlocking each level only after completing the previous level (`L1 -> L2 -> L3 -> L4`).
+- **Web Audio Sound Settings** (`js/sound.js`): Synthesizes bubble clicks, placement chimes, error tones, victory/defeat cues, and optional ambient ocean shimmer with **SFX**, **Ambient**, and **Volume** controls.
+
 ## Project Structure
 
 ```text
@@ -114,6 +119,8 @@ CORALBUILDER/
     ├── coralSelection.js
     ├── placement.js
     ├── progression.js
+    ├── sound.js
+    ├── menu.js
     ├── game.js
     └── main.js
 ```

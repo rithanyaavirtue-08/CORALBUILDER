@@ -37,6 +37,7 @@
 
       this.isRunning = false;
       this.isPaused = false;
+      this.isMenuOpen = Boolean(options.startInMenu);
       this.rafId = null;
       this.lastTimestamp = 0;
 
@@ -90,6 +91,7 @@
         coralSelection: this.coralSelection,
         isPausedFn: () =>
           this.isPaused ||
+          this.isMenuOpen ||
           this.progression.isLevelComplete ||
           this.progression.isTimeUp ||
           this.progression.isDefeated,
@@ -319,6 +321,16 @@
       }
     }
 
+    setMenuOpen(isOpen) {
+      this.isMenuOpen = Boolean(isOpen);
+      if (this.isMenuOpen && this.input) {
+        this.input.clear();
+      }
+      if (!this.isMenuOpen) {
+        this.lastTimestamp = performance.now();
+      }
+    }
+
     togglePause() {
       this.setPaused(!this.isPaused);
     }
@@ -360,6 +372,12 @@
       this.background.update(dt);
       this.oceanCurrent.update(dt);
       this.seabed.update(dt);
+
+      if (this.isMenuOpen) {
+        this.bubbles.update(dt);
+        return;
+      }
+
       this.damagedReef.update(dt);
 
       const currentForce = this.oceanCurrent.getForce();

@@ -30,6 +30,11 @@
     const nextLevelBtn = document.getElementById("next-level-btn");
     const replayLevelBtn = document.getElementById("replay-level-btn");
     const homeLevelBtn = document.getElementById("home-level-btn");
+    const modalMenuBtn = document.getElementById("modal-menu-btn");
+    const menuBtn = document.getElementById("menu-btn");
+
+    const soundManager = new CoralBuilder.SoundManager();
+    let mainMenu = null;
 
     let feedbackTimeoutId = null;
 
@@ -151,6 +156,7 @@
 
     const game = new CoralBuilder.Game(canvas, {
       coralPanelEl,
+      startInMenu: true,
       onFpsUpdate(fps) {
         if (fpsEl) {
           fpsEl.textContent = `${fps} FPS`;
@@ -164,6 +170,9 @@
       },
       onStateChange(snapshot) {
         updateLevelNav(snapshot);
+        if (mainMenu) {
+          mainMenu.setProgression(snapshot.unlockedLevelId, snapshot.levelId);
+        }
         if (levelPillEl) {
           levelPillEl.textContent = `Lv ${snapshot.levelId} · ${snapshot.levelName}`;
         }
@@ -217,12 +226,19 @@
         }
       },
       onLevelComplete(snapshot) {
+        soundManager.playVictory();
         showCompletionModal(snapshot);
       },
       onDefeat(snapshot) {
+        soundManager.playDefeat();
         showCompletionModal(snapshot);
       },
       onFeedback(feedback) {
+        if (feedback.type === "correct") {
+          soundManager.playSuccess();
+        } else if (feedback.type === "incorrect") {
+          soundManager.playError();
+        }
         if (!feedbackBannerEl) return;
         if (feedbackTimeoutId !== null) {
           clearTimeout(feedbackTimeoutId);
@@ -239,10 +255,76 @@
       },
     });
 
+    mainMenu = new CoralBuilder.MainMenu({
+      menuEl: document.getElementById("main-menu"),
+      levelsListEl: document.getElementById("menu-levels-list"),
+      soundManager,
+      views: {
+        home: document.getElementById("menu-home-view"),
+        levels: document.getElementById("menu-levels-view"),
+        instructions: document.getElementById("menu-instructions-view"),
+        sound: document.getElementById("menu-sound-view"),
+      },
+      buttons: {
+        playBtn: document.getElementById("menu-play-btn"),
+        levelsBtn: document.getElementById("menu-levels-btn"),
+        instructionsBtn: document.getElementById("menu-instructions-btn"),
+        soundBtn: document.getElementById("menu-sound-btn"),
+        levelsBackBtn: document.getElementById("levels-back-btn"),
+        instructionsBackBtn: document.getElementById("instructions-back-btn"),
+        soundBackBtn: document.getElementById("sound-back-btn"),
+      },
+      soundControls: {
+        sfxToggleBtn: document.getElementById("sfx-toggle-btn"),
+        ambientToggleBtn: document.getElementById("ambient-toggle-btn"),
+        volumeSlider: document.getElementById("volume-slider"),
+        volumeValueEl: document.getElementById("volume-value"),
+        testSoundBtn: document.getElementById("test-sound-btn"),
+      },
+      onPlay() {
+        soundManager.setAmbientEnabled(soundManager.ambientEnabled);
+        hideCompletionModal();
+        game.setMenuOpen(false);
+        const snap = game.getGameSnapshot();
+        if (snap.isLevelComplete || snap.isDefeated) {
+          game.startLevel(snap.levelId);
+        }
+      },
+      onSelectLevel(levelId) {
+        soundManager.setAmbientEnabled(soundManager.ambientEnabled);
+        hideCompletionModal();
+        game.setMenuOpen(false);
+        game.startLevel(levelId);
+      },
+      onOpenChange(isOpen) {
+        game.setMenuOpen(isOpen);
+      },
+    });
+
+    const initialSnap = game.getGameSnapshot();
+    mainMenu.setProgression(initialSnap.unlockedLevelId, initialSnap.levelId);
+
+    if (menuBtn) {
+      menuBtn.addEventListener("click", () => {
+        soundManager.playClick();
+        hideCompletionModal();
+        mainMenu.open("home");
+      });
+    }
+
+    if (modalMenuBtn) {
+      modalMenuBtn.addEventListener("click", () => {
+        soundManager.playClick();
+        hideCompletionModal();
+        mainMenu.open("home");
+      });
+    }
+
     for (const btn of levelButtons) {
       btn.addEventListener("click", () => {
         const targetId = Number(btn.dataset.levelId);
         hideCompletionModal();
+        mainMenu.close();
         game.startLevel(targetId);
       });
     }
@@ -280,6 +362,13 @@
     });
 
     window.addEventListener("keydown", (event) => {
+      if (mainMenu && mainMenu.isOpen()) {
+        if (event.code === "Escape") {
+          mainMenu.showView("home");
+        }
+        return;
+      }
+
       if (event.code === "Space" && !event.repeat) {
         event.preventDefault();
         game.togglePause();
@@ -299,6 +388,8 @@
 
     // Expose instance for debugging and future phases
     CoralBuilder.instance = game;
+    CoralBuilder.menu = mainMenu;
+    CoralBuilder.sound = soundManager;
     game.start();
   });
 })(window);

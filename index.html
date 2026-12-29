@@ -43,8 +43,84 @@
         <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
           Pause
         </button>
+        <button id="menu-btn" class="hud-btn" type="button">
+          Menu
+        </button>
       </div>
     </header>
+
+    <div id="main-menu" class="main-menu" role="dialog" aria-modal="true" aria-label="Coral Builder Main Menu">
+      <div class="menu-card">
+        <div id="menu-home-view" class="menu-view">
+          <span class="menu-eyebrow">Underwater Reef Restoration</span>
+          <h2 class="menu-title">CORAL BUILDER</h2>
+          <p class="menu-subtitle">
+            Swim across vibrant ocean reefs, match coral species to damaged zones, and restore the sanctuary.
+          </p>
+          <div class="menu-actions">
+            <button id="menu-play-btn" class="menu-btn menu-btn-primary" type="button">
+              Play
+            </button>
+            <button id="menu-levels-btn" class="menu-btn" type="button">
+              Level Selection
+            </button>
+            <button id="menu-instructions-btn" class="menu-btn" type="button">
+              Instructions
+            </button>
+            <button id="menu-sound-btn" class="menu-btn" type="button">
+              Sound Settings
+            </button>
+          </div>
+        </div>
+
+        <div id="menu-levels-view" class="menu-view" hidden>
+          <div class="menu-sub-header">
+            <h3>Level Selection</h3>
+            <button id="levels-back-btn" class="hud-btn" type="button">Back</button>
+          </div>
+          <p class="menu-sub-note">Complete each level to unlock the next reef challenge.</p>
+          <div id="menu-levels-list" class="menu-levels-list"></div>
+        </div>
+
+        <div id="menu-instructions-view" class="menu-view" hidden>
+          <div class="menu-sub-header">
+            <h3>Instructions</h3>
+            <button id="instructions-back-btn" class="hud-btn" type="button">Back</button>
+          </div>
+          <ul class="instructions-list">
+            <li><strong>Swim:</strong> Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or <kbd>Arrow Keys</kbd> to swim smoothly and dodge moving obstacles.</li>
+            <li><strong>Select Coral:</strong> Click any of the 5 coral cards or press <kbd>1</kbd>–<kbd>5</kbd>.</li>
+            <li><strong>Place Coral:</strong> Drag a coral card onto a matching empty reef pad, or click the pad directly.</li>
+            <li><strong>Species Matching:</strong> Green feedback means a correct match; red feedback means wrong species or occupied spot.</li>
+            <li><strong>Win &amp; Lose:</strong> Restore 100% of damaged sections to win and unlock the next level. Watch the countdown timer, 3 diver hearts, and limited coral stock!</li>
+          </ul>
+        </div>
+
+        <div id="menu-sound-view" class="menu-view" hidden>
+          <div class="menu-sub-header">
+            <h3>Sound Settings</h3>
+            <button id="sound-back-btn" class="hud-btn" type="button">Back</button>
+          </div>
+          <div class="sound-settings-list">
+            <div class="sound-row">
+              <span>Sound Effects (SFX)</span>
+              <button id="sfx-toggle-btn" class="hud-btn" type="button" aria-pressed="true">SFX: On</button>
+            </div>
+            <div class="sound-row">
+              <span>Ocean Ambient Sound</span>
+              <button id="ambient-toggle-btn" class="hud-btn" type="button" aria-pressed="true">Ambient: On</button>
+            </div>
+            <div class="sound-row">
+              <label for="volume-slider">Master Volume (<span id="volume-value">65%</span>)</label>
+              <input id="volume-slider" class="volume-slider" type="range" min="0" max="100" value="65" />
+            </div>
+            <div class="sound-row sound-row-actions">
+              <button id="test-sound-btn" class="hud-btn" type="button">Test Sound</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
     <section class="coral-dock" aria-label="Coral selection panel">
       <div id="coral-panel" class="coral-panel" role="group" aria-label="Coral species"></div>
@@ -89,13 +165,16 @@
           <button id="home-level-btn" class="modal-btn modal-btn-secondary" type="button" hidden>
             Back to Level 1
           </button>
+          <button id="modal-menu-btn" class="modal-btn modal-btn-secondary" type="button">
+            Main Menu
+          </button>
         </div>
       </div>
     </div>
 
     <footer class="hud-bottom">
       <div class="status-pill">
-        <span id="phase-status">Phase 17 &middot; Win &amp; Lose System</span>
+        <span id="phase-status">Phase 18 &middot; Main Menu &amp; Level Progression</span>
         <span class="divider">&bull;</span>
         <span class="hint">Drag or Click to Plant</span>
         <span class="divider">&bull;</span>
@@ -118,6 +197,8 @@
   <script defer src="js/coralSelection.js"></script>
   <script defer src="js/placement.js"></script>
   <script defer src="js/progression.js"></script>
+  <script defer src="js/sound.js"></script>
+  <script defer src="js/menu.js"></script>
   <script defer src="js/game.js"></script>
   <script defer src="js/main.js"></script>
 </body>
