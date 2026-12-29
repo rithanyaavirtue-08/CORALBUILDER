@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CORAL BUILDER</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="game-canvas" aria-label="Coral Builder underwater canvas"></canvas>
+
+    <header class="hud-top">
+      <div class="brand-badge">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1>CORAL BUILDER</h1>
+      </div>
+      <div class="hud-controls">
+        <span id="fps-counter" class="hud-pill" title="Frames per second">60 FPS</span>
+        <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
+          Pause
+        </button>
+      </div>
+    </header>
+
+    <footer class="hud-bottom">
+      <div class="status-pill">
+        <span>Phase 1 &middot; Underwater World Ready</span>
+        <span class="divider">&bull;</span>
+        <span class="hint">Press <kbd>Space</kbd> to pause/resume</span>
+      </div>
+    </footer>
+  </div>
+
+  <script defer src="js/config.js"></script>
+  <script defer src="js/background.js"></script>
+  <script defer src="js/game.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

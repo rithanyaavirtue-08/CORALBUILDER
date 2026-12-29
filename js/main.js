@@ -1,0 +1,57 @@
+(function (global) {
+  "use strict";
+
+  const CoralBuilder = (global.CoralBuilder = global.CoralBuilder || {});
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const canvas = document.getElementById("game-canvas");
+    const fpsEl = document.getElementById("fps-counter");
+    const pauseBtn = document.getElementById("pause-btn");
+
+    if (!canvas) {
+      console.error("CORAL BUILDER: #game-canvas element not found.");
+      return;
+    }
+
+    const game = new CoralBuilder.Game(canvas, {
+      onFpsUpdate(fps) {
+        if (fpsEl) {
+          fpsEl.textContent = `${fps} FPS`;
+        }
+      },
+      onPauseChange(isPaused) {
+        if (pauseBtn) {
+          pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+          pauseBtn.setAttribute("aria-pressed", String(isPaused));
+        }
+      },
+    });
+
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", () => {
+        game.togglePause();
+      });
+    }
+
+    window.addEventListener("resize", () => {
+      game.resize();
+    });
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code === "Space" && !event.repeat) {
+        event.preventDefault();
+        game.togglePause();
+      }
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        game.lastTimestamp = performance.now();
+      }
+    });
+
+    // Expose instance for debugging and future phases
+    CoralBuilder.instance = game;
+    game.start();
+  });
+})(window);
