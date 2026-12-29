@@ -184,7 +184,10 @@
           scorePillEl.textContent = `Score: ${snapshot.score}`;
         }
         if (inventoryPillEl) {
-          inventoryPillEl.textContent = `Corals: ${snapshot.remainingCorals} left`;
+          inventoryPillEl.textContent = snapshot.strictInventory
+            ? `Corals: ${snapshot.remainingCorals} left · Limited`
+            : `Corals: ${snapshot.remainingCorals} left`;
+          inventoryPillEl.classList.toggle("is-limited", snapshot.strictInventory);
         }
         if (reefProgressEl) {
           const isComplete = snapshot.remaining === 0;

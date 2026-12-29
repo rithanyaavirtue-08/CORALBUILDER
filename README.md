@@ -81,7 +81,7 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 
 ### Phase 14 & 15 — Final Reef Environment & Advanced Coral Matching
 - **Large & Lush Reef Ecosystem** (`js/background.js`, `js/seabed.js`, `js/config.js`): Enriches the underwater backdrop with distant swimming reef fish and renders all five core coral species (`brain`, `staghorn`, `mushroom`, `seaFan`, `table`) plus tube corals across the seabed.
-- **Final Reef Sanctuary (Level 4)** (`js/config.js`, `js/damagedReef.js`, `index.html`, `js/main.js`): Adds an 8-section, 24-slot three-tier reef featuring alternating, symmetrical, and 4-slot full-spectrum mixed-species patterns across all 5 coral species, per-slot species code indicators, ocean currents, moving obstacles, and a `120s` rescue timer.
+- **Complex Species Requirements & Limited Coral Inventory** (`js/config.js`, `js/damagedReef.js`, `js/progression.js`, `js/main.js`): Expands mixed-species coral patterns across Levels 2, 3, and 4 (`Final Reef Sanctuary`, 8 sections / 24 slots) and introduces exact 1:1 **limited coral inventory** (`strictInventory`) where available coral counts match required slots across all 5 species.
 
 ## Project Structure
 

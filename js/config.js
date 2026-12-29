@@ -192,10 +192,11 @@
       {
         id: 2,
         name: "Ocean Current Challenge",
-        subtitle: "Swim against shifting ocean currents to restore the outer reef!",
+        subtitle: "Match mixed coral patterns with exact limited coral inventory!",
         hasCurrents: true,
         hasObstacles: true,
         obstacleCount: 4,
+        strictInventory: true,
         timeLimitSeconds: null,
         current: {
           baseSpeed: 105,
@@ -204,11 +205,11 @@
           verticalAmplitude: 24,
         },
         coralCounts: {
-          brain: 4,
-          staghorn: 5,
-          mushroom: 4,
-          seaFan: 4,
-          table: 4,
+          brain: 2,
+          staghorn: 4,
+          mushroom: 2,
+          seaFan: 2,
+          table: 2,
         },
         sections: [
           {
@@ -217,9 +218,9 @@
             xRatio: 0.13,
             requiredSpecies: "staghorn",
             slots: [
-              { id: "l2-crest-1", offsetX: -32, offsetY: 1 },
-              { id: "l2-crest-2", offsetX: 0, offsetY: -2 },
-              { id: "l2-crest-3", offsetX: 32, offsetY: 2 },
+              { id: "l2-crest-1", offsetX: -32, offsetY: 1, requiredSpecies: "staghorn" },
+              { id: "l2-crest-2", offsetX: 0, offsetY: -2, requiredSpecies: "brain" },
+              { id: "l2-crest-3", offsetX: 32, offsetY: 2, requiredSpecies: "staghorn" },
             ],
           },
           {
@@ -228,8 +229,8 @@
             xRatio: 0.315,
             requiredSpecies: "brain",
             slots: [
-              { id: "l2-valley-1", offsetX: -24, offsetY: 1 },
-              { id: "l2-valley-2", offsetX: 24, offsetY: 3 },
+              { id: "l2-valley-1", offsetX: -24, offsetY: 1, requiredSpecies: "brain" },
+              { id: "l2-valley-2", offsetX: 24, offsetY: 3, requiredSpecies: "mushroom" },
             ],
           },
           {
@@ -252,8 +253,8 @@
             xRatio: 0.685,
             requiredSpecies: "mushroom",
             slots: [
-              { id: "l2-eddy-1", offsetX: -24, offsetY: 2 },
-              { id: "l2-eddy-2", offsetX: 24, offsetY: -1 },
+              { id: "l2-eddy-1", offsetX: -24, offsetY: 2, requiredSpecies: "mushroom" },
+              { id: "l2-eddy-2", offsetX: 24, offsetY: -1, requiredSpecies: "seaFan" },
             ],
           },
           {
@@ -262,8 +263,8 @@
             xRatio: 0.87,
             requiredSpecies: "table",
             slots: [
-              { id: "l2-dropoff-1", offsetX: -24, offsetY: 0 },
-              { id: "l2-dropoff-2", offsetX: 24, offsetY: 2 },
+              { id: "l2-dropoff-1", offsetX: -24, offsetY: 0, requiredSpecies: "table" },
+              { id: "l2-dropoff-2", offsetX: 24, offsetY: 2, requiredSpecies: "staghorn" },
             ],
           },
         ],
@@ -271,10 +272,11 @@
       {
         id: 3,
         name: "Grand Barrier Rescue",
-        subtitle: "Restore all 7 large-reef sections before the countdown ends!",
+        subtitle: "Restore all 7 mixed reef sections with limited corals before time expires!",
         hasCurrents: true,
         hasObstacles: true,
         obstacleCount: 6,
+        strictInventory: true,
         timeLimitSeconds: 90,
         current: {
           baseSpeed: 120,
@@ -283,11 +285,11 @@
           verticalAmplitude: 28,
         },
         coralCounts: {
-          brain: 6,
-          staghorn: 5,
-          mushroom: 7,
-          seaFan: 4,
-          table: 4,
+          brain: 4,
+          staghorn: 4,
+          mushroom: 4,
+          seaFan: 3,
+          table: 3,
         },
         sections: [
           {
@@ -297,8 +299,8 @@
             yOffset: 10,
             requiredSpecies: "brain",
             slots: [
-              { id: "l3-shallows-1", offsetX: -26, offsetY: 0 },
-              { id: "l3-shallows-2", offsetX: 26, offsetY: 2 },
+              { id: "l3-shallows-1", offsetX: -26, offsetY: 0, requiredSpecies: "brain" },
+              { id: "l3-shallows-2", offsetX: 26, offsetY: 2, requiredSpecies: "mushroom" },
             ],
           },
           {
@@ -308,9 +310,9 @@
             yOffset: 42,
             requiredSpecies: "staghorn",
             slots: [
-              { id: "l3-garden-1", offsetX: -32, offsetY: 1 },
-              { id: "l3-garden-2", offsetX: 0, offsetY: -2 },
-              { id: "l3-garden-3", offsetX: 32, offsetY: 2 },
+              { id: "l3-garden-1", offsetX: -32, offsetY: 1, requiredSpecies: "staghorn" },
+              { id: "l3-garden-2", offsetX: 0, offsetY: -2, requiredSpecies: "seaFan" },
+              { id: "l3-garden-3", offsetX: 32, offsetY: 2, requiredSpecies: "staghorn" },
             ],
           },
           {
@@ -320,8 +322,8 @@
             yOffset: 10,
             requiredSpecies: "mushroom",
             slots: [
-              { id: "l3-cove-1", offsetX: -26, offsetY: 1 },
-              { id: "l3-cove-2", offsetX: 26, offsetY: -1 },
+              { id: "l3-cove-1", offsetX: -26, offsetY: 1, requiredSpecies: "mushroom" },
+              { id: "l3-cove-2", offsetX: 26, offsetY: -1, requiredSpecies: "table" },
             ],
           },
           {
@@ -359,8 +361,8 @@
             yOffset: 42,
             requiredSpecies: "brain",
             slots: [
-              { id: "l3-trench-1", offsetX: -26, offsetY: 2 },
-              { id: "l3-trench-2", offsetX: 26, offsetY: 0 },
+              { id: "l3-trench-1", offsetX: -26, offsetY: 2, requiredSpecies: "brain" },
+              { id: "l3-trench-2", offsetX: 26, offsetY: 0, requiredSpecies: "seaFan" },
             ],
           },
           {
@@ -370,9 +372,9 @@
             yOffset: 10,
             requiredSpecies: "mushroom",
             slots: [
-              { id: "l3-spire-1", offsetX: -32, offsetY: 1 },
-              { id: "l3-spire-2", offsetX: 0, offsetY: -2 },
-              { id: "l3-spire-3", offsetX: 32, offsetY: 2 },
+              { id: "l3-spire-1", offsetX: -32, offsetY: 1, requiredSpecies: "mushroom" },
+              { id: "l3-spire-2", offsetX: 0, offsetY: -2, requiredSpecies: "brain" },
+              { id: "l3-spire-3", offsetX: 32, offsetY: 2, requiredSpecies: "staghorn" },
             ],
           },
         ],
@@ -380,10 +382,11 @@
       {
         id: 4,
         name: "Final Reef Sanctuary",
-        subtitle: "Master complex multi-species patterns across all 8 final reef zones!",
+        subtitle: "Master complex multi-species patterns across all 8 final reef zones with exact inventory!",
         hasCurrents: true,
         hasObstacles: true,
         obstacleCount: 6,
+        strictInventory: true,
         timeLimitSeconds: 120,
         current: {
           baseSpeed: 125,
@@ -392,11 +395,11 @@
           verticalAmplitude: 30,
         },
         coralCounts: {
-          brain: 6,
-          staghorn: 6,
-          mushroom: 6,
-          seaFan: 5,
-          table: 6,
+          brain: 5,
+          staghorn: 5,
+          mushroom: 5,
+          seaFan: 4,
+          table: 5,
         },
         sections: [
           {

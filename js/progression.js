@@ -227,6 +227,7 @@
         levelId: this.currentLevelId,
         levelName: level.name,
         hasCurrents: Boolean(level.hasCurrents),
+        strictInventory: Boolean(level.strictInventory),
         hasTimer: this.timeLimitSeconds !== null,
         timeLimitSeconds: this.timeLimitSeconds,
         timeRemaining: this.timeRemaining,

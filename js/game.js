@@ -143,8 +143,15 @@
     }
 
     _hasMissingRequiredCorals() {
+      const needed = new Map();
       for (const slot of this.damagedReef.getEmptySlots()) {
-        if (this.coralSelection.getCount(slot.requiredSpecies) <= 0) {
+        needed.set(
+          slot.requiredSpecies,
+          (needed.get(slot.requiredSpecies) || 0) + 1
+        );
+      }
+      for (const [speciesId, countNeeded] of needed.entries()) {
+        if (this.coralSelection.getCount(speciesId) < countNeeded) {
           return true;
         }
       }

@@ -158,6 +158,10 @@ body {
   color: #ffb4ab;
 }
 
+.hud-inventory.is-limited {
+  color: #ffd166;
+}
+
 .reef-progress-wrap {
   display: flex;
   flex-direction: column;
