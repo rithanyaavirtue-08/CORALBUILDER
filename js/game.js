@@ -8,6 +8,7 @@
   const BubbleSystem = CoralBuilder.BubbleSystem;
   const InputManager = CoralBuilder.InputManager;
   const Diver = CoralBuilder.Diver;
+  const CoralSelection = CoralBuilder.CoralSelection;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -15,6 +16,7 @@
       this.ctx = canvas.getContext("2d");
       this.onFpsUpdate = options.onFpsUpdate || null;
       this.onPauseChange = options.onPauseChange || null;
+      this.onCoralSelect = options.onCoralSelect || null;
 
       this.width = 0;
       this.height = 0;
@@ -37,9 +39,17 @@
         this.seabed.getBubbleEmitters()
       );
       this.input = new InputManager(global);
-      this.diver = new Diver(this.width * 0.5, this.height * 0.45, {
+      this.diver = new Diver(this.width * 0.5, this.height * 0.48, {
         onSpawnBubble: (x, y, bubbleOptions) => {
           this.bubbles.spawnBubble(x, y, bubbleOptions);
+        },
+      });
+      this.coralSelection = new CoralSelection({
+        panelEl: options.coralPanelEl || null,
+        onSelect: (selected) => {
+          if (this.onCoralSelect) {
+            this.onCoralSelect(selected);
+          }
         },
       });
     }

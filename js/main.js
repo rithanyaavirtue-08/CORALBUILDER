@@ -7,6 +7,7 @@
     const canvas = document.getElementById("game-canvas");
     const fpsEl = document.getElementById("fps-counter");
     const pauseBtn = document.getElementById("pause-btn");
+    const coralPanelEl = document.getElementById("coral-panel");
 
     if (!canvas) {
       console.error("CORAL BUILDER: #game-canvas element not found.");
@@ -14,6 +15,7 @@
     }
 
     const game = new CoralBuilder.Game(canvas, {
+      coralPanelEl,
       onFpsUpdate(fps) {
         if (fpsEl) {
           fpsEl.textContent = `${fps} FPS`;
@@ -41,6 +43,11 @@
       if (event.code === "Space" && !event.repeat) {
         event.preventDefault();
         game.togglePause();
+        return;
+      }
+
+      if (!event.repeat && event.key >= "1" && event.key <= "5") {
+        game.coralSelection.selectByHotkey(event.key);
       }
     });
 

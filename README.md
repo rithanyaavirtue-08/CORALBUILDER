@@ -17,6 +17,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Cute Underwater Diver** (`js/diver.js`): Expressive rounded diver with glossy cyan visor, blinking eyes, coral-teal wetsuit, mini oxygen tank, kicking flippers, gentle hover bobbing, swimming tilt, and regulator bubbles.
 - **Swimming Controls & Boundaries** (`js/input.js`, `js/game.js`): Normalized `WASD` and Arrow-key swimming with smooth underwater acceleration, water drag, and clamping to screen edges, water surface, and seabed floor.
 
+### Phase 4 — Coral Selection
+- **Five Coral Species** (`js/config.js`, `js/coralSelection.js`): Brain Coral (`1`), Staghorn Coral (`2`), Mushroom Coral (`3`), Sea Fan (`4`), and Table Coral (`5`).
+- **Selection Panel** (`index.html`, `css/style.css`): Interactive glassmorphic coral dock displaying custom coral icons, names, available counts, active selection state, and click + `1`–`5` keyboard selection.
+
 ## Project Structure
 
 ```text
@@ -32,6 +36,7 @@ CORALBUILDER/
     ├── bubbles.js
     ├── input.js
     ├── diver.js
+    ├── coralSelection.js
     ├── game.js
     └── main.js
 ```
