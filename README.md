@@ -29,6 +29,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Drag-and-Drop & Click-to-Place** (`js/placement.js`, `js/coralSelection.js`): Select and drag any coral card from the selection panel onto a matching damaged reef placement area, or select a coral (`1`–`5` or click) and click directly on an empty placement pad to plant it.
 - **Growth & Restoration Feedback** (`js/damagedReef.js`, `index.html`): Planted corals spring-pop into view, decrement available inventory counts, emit restoration sparkle bursts and bubbles, restore bleached reef sections, and update the live `Reef: X / 10` progress pill.
 
+### Phase 7 — Species Matching
+- **Strict Species Validation** (`js/damagedReef.js`, `js/placement.js`): Only accepts the required coral species for each damaged reef section; mismatched drops or clicks are rejected without consuming coral inventory.
+- **Green & Red Feedback** (`js/damagedReef.js`, `js/placement.js`, `index.html`, `css/style.css`): Correct placements show emerald-green slot ripples, green sparkle bursts, green floating pills, and a green HUD banner; incorrect placements trigger crimson-red slot shake/cross indicators, red burst particles, red floating pills, and a red HUD banner.
+
 ## Project Structure
 
 ```text

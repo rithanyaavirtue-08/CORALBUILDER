@@ -20,6 +20,7 @@
       this.onPauseChange = options.onPauseChange || null;
       this.onCoralSelect = options.onCoralSelect || null;
       this.onProgressChange = options.onProgressChange || null;
+      this.onFeedback = options.onFeedback || null;
 
       this.width = 0;
       this.height = 0;
@@ -76,6 +77,11 @@
         onProgressChange: (progress) => {
           if (this.onProgressChange) {
             this.onProgressChange(progress);
+          }
+        },
+        onFeedback: (feedback) => {
+          if (this.onFeedback) {
+            this.onFeedback(feedback);
           }
         },
       });

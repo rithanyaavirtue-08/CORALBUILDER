@@ -11,6 +11,7 @@
       this.isPausedFn = options.isPausedFn || (() => false);
       this.onSpawnBubble = options.onSpawnBubble || null;
       this.onProgressChange = options.onProgressChange || null;
+      this.onFeedback = options.onFeedback || null;
 
       this.time = 0;
       this.pointerX = 0;
@@ -222,12 +223,28 @@
           const reqName = requiredSection
             ? requiredSection.species.shortName
             : nearbySlot.requiredSpecies;
+          const reqFullName = requiredSection
+            ? requiredSection.species.name
+            : reqName;
+
+          this.damagedReef.triggerSlotFeedback(nearbySlot.id, "incorrect", 0.9);
+          this._spawnMismatchEffect(nearbySlot.x, nearbySlot.y - 6);
           this._spawnMessage(
             nearbySlot.x,
-            nearbySlot.y - 26,
-            `Needs ${reqName}!`,
-            "#ff8a7a"
+            nearbySlot.y - 30,
+            `✕ Needs ${reqName}`,
+            "incorrect"
           );
+
+          if (this.onFeedback) {
+            this.onFeedback({
+              type: "incorrect",
+              message: `Incorrect species — ${
+                requiredSection ? requiredSection.name : "this section"
+              } requires ${reqFullName}.`,
+            });
+          }
+
           return { ok: false, reason: "mismatch", requiredSpecies: nearbySlot.requiredSpecies };
         }
         return { ok: false, reason: "no_slot_nearby" };
@@ -238,12 +255,19 @@
           .getItems()
           .find((item) => item.id === speciesId);
         const label = speciesMeta ? speciesMeta.shortName : speciesId;
+        this.damagedReef.triggerSlotFeedback(matchingSlot.id, "incorrect", 0.75);
         this._spawnMessage(
           matchingSlot.x,
-          matchingSlot.y - 26,
-          `No ${label} left!`,
-          "#ff8a7a"
+          matchingSlot.y - 28,
+          `✕ No ${label} left`,
+          "incorrect"
         );
+        if (this.onFeedback) {
+          this.onFeedback({
+            type: "incorrect",
+            message: `No ${label} Coral left in inventory.`,
+          });
+        }
         return { ok: false, reason: "empty_stock" };
       }
 
@@ -264,23 +288,33 @@
         this._spawnMessage(
           matchingSlot.x,
           matchingSlot.y - 34,
-          "Reef 100% Restored!",
-          "#9effd6"
+          "✓ Reef 100% Restored!",
+          "correct"
         );
       } else if (result.sectionRestored) {
         this._spawnMessage(
           matchingSlot.x,
           matchingSlot.y - 32,
-          `${result.section.name} Restored!`,
-          "#9effd6"
+          `✓ ${result.section.name} Restored!`,
+          "correct"
         );
       } else {
         this._spawnMessage(
           matchingSlot.x,
-          matchingSlot.y - 28,
-          `+${result.section.species.shortName}`,
-          result.section.species.accentColor
+          matchingSlot.y - 30,
+          `✓ +${result.section.species.shortName}`,
+          "correct"
         );
+      }
+
+      if (this.onFeedback) {
+        this.onFeedback({
+          type: "correct",
+          message:
+            progress.remaining === 0
+              ? `Correct match! ${result.section.species.name} completed the reef!`
+              : `Correct match! Placed ${result.section.species.name} in ${result.section.name}.`,
+        });
       }
 
       if (this.onProgressChange) {
@@ -291,18 +325,18 @@
     }
 
     _spawnRestorationEffect(x, y, species) {
-      for (let i = 0; i < 12; i++) {
-        const angle = (i / 12) * Math.PI * 2 + Math.random() * 0.3;
-        const speed = 26 + Math.random() * 44;
+      for (let i = 0; i < 14; i++) {
+        const angle = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
+        const speed = 28 + Math.random() * 46;
         this.particles.push({
           x,
           y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - 18,
-          radius: 2 + Math.random() * 2.4,
+          radius: 2.1 + Math.random() * 2.4,
           life: 0,
-          maxLife: 0.55 + Math.random() * 0.3,
-          color: i % 2 === 0 ? species.accentColor : "#9effd6",
+          maxLife: 0.58 + Math.random() * 0.3,
+          color: i % 3 === 0 ? species.accentColor : i % 2 === 0 ? "#4ade80" : "#86efac",
         });
       }
 
@@ -316,14 +350,31 @@
       }
     }
 
-    _spawnMessage(x, y, text, color = "#e9fbff") {
+    _spawnMismatchEffect(x, y) {
+      for (let i = 0; i < 10; i++) {
+        const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.25;
+        const speed = 22 + Math.random() * 34;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 8,
+          radius: 2 + Math.random() * 2,
+          life: 0,
+          maxLife: 0.45 + Math.random() * 0.2,
+          color: i % 2 === 0 ? "#ef4444" : "#fca5a5",
+        });
+      }
+    }
+
+    _spawnMessage(x, y, text, variant = "info") {
       this.floatingMessages.push({
         x,
         y,
         text,
-        color,
+        variant,
         life: 0,
-        maxLife: 1.25,
+        maxLife: 1.35,
       });
     }
 
@@ -407,18 +458,43 @@
         ctx.restore();
       }
 
-      // 3. Floating placement feedback messages
+      // 3. Floating placement feedback pills (green for correct, red for incorrect)
       ctx.save();
-      ctx.font = '700 13px "Segoe UI", system-ui, sans-serif';
+      ctx.font = '700 12.5px "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (const msg of this.floatingMessages) {
         const alpha = Math.max(0, 1 - msg.life / msg.maxLife);
+        const textWidth = ctx.measureText(msg.text).width;
+        const pillW = Math.ceil(textWidth + 18);
+        const pillH = 24;
+        const isCorrect = msg.variant === "correct";
+        const isIncorrect = msg.variant === "incorrect";
+
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = "rgba(4, 24, 40, 0.72)";
-        ctx.fillText(msg.text, msg.x + 1, msg.y + 1);
-        ctx.fillStyle = msg.color;
-        ctx.fillText(msg.text, msg.x, msg.y);
+        ctx.fillStyle = isCorrect
+          ? "rgba(20, 83, 45, 0.9)"
+          : isIncorrect
+          ? "rgba(127, 29, 29, 0.92)"
+          : "rgba(5, 32, 52, 0.85)";
+        ctx.strokeStyle = isCorrect
+          ? "#4ade80"
+          : isIncorrect
+          ? "#ef4444"
+          : "#ffd166";
+        ctx.lineWidth = 1.4;
+
+        ctx.beginPath();
+        ctx.roundRect(msg.x - pillW / 2, msg.y - pillH / 2, pillW, pillH, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isCorrect
+          ? "#dcfce7"
+          : isIncorrect
+          ? "#fee2e2"
+          : "#fff3c4";
+        ctx.fillText(msg.text, msg.x, msg.y + 0.5);
       }
       ctx.restore();
     }

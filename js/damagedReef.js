@@ -51,6 +51,7 @@
             x: 0,
             y: 0,
             plantedCoral: null,
+            feedback: null,
           })),
         };
       });
@@ -88,8 +89,28 @@
           if (slot.plantedCoral) {
             slot.plantedCoral.age += dt;
           }
+          if (slot.feedback) {
+            slot.feedback.age += dt;
+            if (slot.feedback.age >= slot.feedback.duration) {
+              slot.feedback = null;
+            }
+          }
         }
       }
+    }
+
+    triggerSlotFeedback(slotId, type, duration = 0.9) {
+      for (const section of this.sections) {
+        const slot = section.slots.find((item) => item.id === slotId);
+        if (!slot) continue;
+        slot.feedback = {
+          type,
+          age: 0,
+          duration,
+        };
+        return true;
+      }
+      return false;
     }
 
     getSections() {
@@ -170,6 +191,11 @@
           age: 0,
           swayPhase: (slot.x * 0.05) % (Math.PI * 2),
         };
+        slot.feedback = {
+          type: "correct",
+          age: 0,
+          duration: 0.9,
+        };
 
         const sectionRestored = section.slots.every(
           (item) => item.plantedCoral !== null
@@ -208,6 +234,7 @@
           activeSpeciesId
         );
         this._drawPlantedCorals(ctx, section);
+        this._drawSlotFeedbackRings(ctx, section);
         this._drawRequirementLabel(ctx, section, isMatchingSelection);
       }
       ctx.restore();
@@ -284,24 +311,36 @@
         const isHovered = slot.id === hoverSlotId;
         const isValidHover = isHovered && activeSpeciesId === slot.requiredSpecies;
         const isMismatchHover = isHovered && activeSpeciesId && activeSpeciesId !== slot.requiredSpecies;
+        const hasIncorrectFeedback = slot.feedback && slot.feedback.type === "incorrect";
+        const shakeX = hasIncorrectFeedback
+          ? Math.sin(slot.feedback.age * 46) * 4 * (1 - slot.feedback.age / slot.feedback.duration)
+          : 0;
 
         ctx.save();
-        ctx.translate(slot.x, slot.y);
+        ctx.translate(slot.x + shakeX, slot.y);
 
-        // Outer glow when matching selected coral or hovered
-        if (isMatchingSelection || isHovered) {
-          ctx.fillStyle = isMismatchHover
-            ? "rgba(255, 110, 100, 0.25)"
-            : `${species.accentColor}38`;
+        // Outer glow when matching selected coral, hovered, or rejecting mismatch
+        if (isMatchingSelection || isHovered || hasIncorrectFeedback) {
+          ctx.fillStyle =
+            isMismatchHover || hasIncorrectFeedback
+              ? "rgba(239, 68, 68, 0.32)"
+              : isValidHover
+              ? "rgba(34, 197, 94, 0.32)"
+              : `${species.accentColor}38`;
           ctx.beginPath();
           ctx.ellipse(0, 0, isHovered ? 24 : 22, isHovered ? 12 : 10.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Empty placement pad fill
-        ctx.fillStyle = isMatchingSelection
-          ? "rgba(8, 52, 76, 0.56)"
-          : "rgba(10, 34, 52, 0.42)";
+        ctx.fillStyle =
+          isMismatchHover || hasIncorrectFeedback
+            ? "rgba(127, 29, 29, 0.56)"
+            : isValidHover
+            ? "rgba(20, 83, 45, 0.58)"
+            : isMatchingSelection
+            ? "rgba(8, 52, 76, 0.56)"
+            : "rgba(10, 34, 52, 0.42)";
         ctx.beginPath();
         ctx.ellipse(0, 0, 17, 7.5, 0, 0, Math.PI * 2);
         ctx.fill();
@@ -309,21 +348,24 @@
         // Dashed empty placement boundary
         ctx.setLineDash([4, 3]);
         ctx.lineDashOffset = -this.time * 10;
-        ctx.lineWidth = isHovered ? 2.4 : isMatchingSelection ? 2 : 1.5;
-        ctx.strokeStyle = isMismatchHover
-          ? "#ff7a6b"
-          : isValidHover
-          ? "#9effd6"
-          : isMatchingSelection
-          ? species.accentColor
-          : `rgba(220, 246, 255, ${0.42 + pulse * 0.28})`;
+        ctx.lineWidth = isHovered || hasIncorrectFeedback ? 2.4 : isMatchingSelection ? 2 : 1.5;
+        ctx.strokeStyle =
+          isMismatchHover || hasIncorrectFeedback
+            ? "#ef4444"
+            : isValidHover
+            ? "#4ade80"
+            : isMatchingSelection
+            ? species.accentColor
+            : `rgba(220, 246, 255, ${0.42 + pulse * 0.28})`;
         ctx.beginPath();
         ctx.ellipse(0, 0, 17, 7.5, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash([]);
 
-        if (isValidHover) {
-          drawCoralSpecimen(ctx, species.id, 0, 2, 0.9, this.time, 0.55);
+        if (isMismatchHover || hasIncorrectFeedback) {
+          this._drawMismatchMarker(ctx);
+        } else if (isValidHover) {
+          drawCoralSpecimen(ctx, species.id, 0, 2, 0.9, this.time, 0.62);
         } else {
           this._drawGhostMarker(ctx, species, isMatchingSelection ? 0.92 : 0.62);
         }
@@ -351,6 +393,48 @@
           this.time + planted.swayPhase,
           1
         );
+      }
+    }
+
+    _drawMismatchMarker(ctx) {
+      ctx.save();
+      ctx.strokeStyle = "#fca5a5";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-4.5, -3.5);
+      ctx.lineTo(4.5, 3.5);
+      ctx.moveTo(4.5, -3.5);
+      ctx.lineTo(-4.5, 3.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    _drawSlotFeedbackRings(ctx, section) {
+      for (const slot of section.slots) {
+        if (!slot.feedback) continue;
+
+        const progress = clamp(slot.feedback.age / slot.feedback.duration, 0, 1);
+        const alpha = 1 - progress;
+        const isCorrect = slot.feedback.type === "correct";
+        const rx = 18 + progress * 18;
+        const ry = 8 + progress * 8;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = isCorrect ? "#4ade80" : "#ef4444";
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(slot.x, slot.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (isCorrect) {
+          ctx.fillStyle = "rgba(34, 197, 94, 0.24)";
+          ctx.beginPath();
+          ctx.ellipse(slot.x, slot.y, 20, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
     }
 

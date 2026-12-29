@@ -9,6 +9,8 @@
     const pauseBtn = document.getElementById("pause-btn");
     const coralPanelEl = document.getElementById("coral-panel");
     const reefProgressEl = document.getElementById("reef-progress");
+    const feedbackBannerEl = document.getElementById("feedback-banner");
+    let feedbackTimeoutId = null;
 
     if (!canvas) {
       console.error("CORAL BUILDER: #game-canvas element not found.");
@@ -36,6 +38,21 @@
             : `Reef: ${progress.restored} / ${progress.total}`;
           reefProgressEl.classList.toggle("is-complete", isComplete);
         }
+      },
+      onFeedback(feedback) {
+        if (!feedbackBannerEl) return;
+        if (feedbackTimeoutId !== null) {
+          clearTimeout(feedbackTimeoutId);
+        }
+        feedbackBannerEl.hidden = false;
+        feedbackBannerEl.textContent = feedback.message;
+        feedbackBannerEl.classList.toggle("is-correct", feedback.type === "correct");
+        feedbackBannerEl.classList.toggle("is-incorrect", feedback.type === "incorrect");
+
+        feedbackTimeoutId = setTimeout(() => {
+          feedbackBannerEl.hidden = true;
+          feedbackTimeoutId = null;
+        }, 2000);
       },
     });
 

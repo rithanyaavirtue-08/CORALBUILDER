@@ -160,7 +160,36 @@ kbd {
   left: 50%;
   transform: translateX(-50%);
   max-width: calc(100vw - 32px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
   pointer-events: none;
+}
+
+.feedback-banner {
+  pointer-events: none;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 12, 24, 0.32);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.feedback-banner.is-correct {
+  background: rgba(20, 83, 45, 0.88);
+  border: 1px solid #4ade80;
+  color: #dcfce7;
+}
+
+.feedback-banner.is-incorrect {
+  background: rgba(127, 29, 29, 0.9);
+  border: 1px solid #ef4444;
+  color: #fee2e2;
 }
 
 .coral-panel {
