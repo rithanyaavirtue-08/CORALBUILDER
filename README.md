@@ -79,6 +79,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
   - **Victory**: Restoring 100% of the reef displays the Victory completion screen with final stats and replay options.
   - **Defeat**: Triggered on countdown expiration (`time_up`), losing all 3 diver hearts (`#lives-pill`) to moving obstacles (`out_of_lives`), or depleting required coral stock (`out_of_corals`), presenting a clear Defeat screen with retry and Level 1 options.
 
+### Phase 14 & 15 — Final Reef Environment & Advanced Coral Matching
+- **Large & Lush Reef Ecosystem** (`js/background.js`, `js/seabed.js`, `js/config.js`): Enriches the underwater backdrop with distant swimming reef fish and renders all five core coral species (`brain`, `staghorn`, `mushroom`, `seaFan`, `table`) plus tube corals across the seabed.
+- **Final Reef Sanctuary (Level 4)** (`js/config.js`, `js/damagedReef.js`, `index.html`, `js/main.js`): Adds an 8-section, 24-slot three-tier reef featuring alternating, symmetrical, and 4-slot full-spectrum mixed-species patterns across all 5 coral species, per-slot species code indicators, ocean currents, moving obstacles, and a `120s` rescue timer.
+
 ## Project Structure
 
 ```text

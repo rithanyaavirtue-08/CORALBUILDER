@@ -175,9 +175,9 @@
         }
       }
 
-      // 4. Colorful coral formations along the seabed
+      // 4. Colorful coral formations along the seabed (all 5 core species + tube corals)
       const coralCount = Config.seabed.coralClusterCount;
-      const coralTypes = ["staghorn", "brain", "tube", "seaFan"];
+      const coralTypes = ["staghorn", "brain", "mushroom", "seaFan", "table", "tube"];
       for (let i = 0; i < coralCount; i++) {
         const slot = (i + 0.5) / coralCount;
         const x = clamp(
@@ -205,6 +205,21 @@
             rx: rand(24, 38),
             ry: rand(18, 28),
             palette: pick(rng, Config.palettes.corals.brain),
+          });
+        } else if (type === "mushroom") {
+          this.corals.push({
+            type,
+            x,
+            y: floorY + rand(4, 12),
+            scale: rand(0.9, 1.2),
+            palette: pick(rng, Config.palettes.corals.anemone),
+          });
+        } else if (type === "table") {
+          this.corals.push({
+            type,
+            x,
+            y: floorY + rand(4, 12),
+            scale: rand(0.95, 1.25),
           });
         } else if (type === "tube") {
           const tubeCount = Math.floor(rand(4, 7));
@@ -493,8 +508,69 @@
           this._drawTubeCoral(ctx, coral);
         } else if (coral.type === "seaFan") {
           this._drawSeaFan(ctx, coral);
+        } else if (coral.type === "mushroom") {
+          this._drawMushroomCoral(ctx, coral);
+        } else if (coral.type === "table") {
+          this._drawTableCoral(ctx, coral);
         }
       }
+      ctx.restore();
+    }
+
+    _drawMushroomCoral(ctx, coral) {
+      const { x, y, scale, palette } = coral;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#ffd6e0";
+      ctx.beginPath();
+      ctx.roundRect(-5, -16, 10, 16, 4);
+      ctx.fill();
+
+      ctx.fillStyle = palette.base;
+      ctx.beginPath();
+      ctx.ellipse(0, -14, 21, 14, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = palette.tip;
+      for (const [sx, sy, r] of [[-8, -20, 2.4], [3, -23, 2.1], [10, -18, 1.9]]) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    _drawTableCoral(ctx, coral) {
+      const { x, y, scale } = coral;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#167a72";
+      ctx.beginPath();
+      ctx.roundRect(-4, -22, 8, 22, 3);
+      ctx.fill();
+
+      ctx.fillStyle = "#2ec4b6";
+      ctx.beginPath();
+      ctx.ellipse(0, -19, 22, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#9bf6e8";
+      ctx.beginPath();
+      ctx.ellipse(0, -20.5, 19, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2ec4b6";
+      ctx.beginPath();
+      ctx.ellipse(4, -28, 14, 4.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#cbfbf3";
+      ctx.beginPath();
+      ctx.ellipse(4, -29.2, 12, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 

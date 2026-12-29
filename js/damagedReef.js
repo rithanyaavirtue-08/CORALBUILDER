@@ -293,7 +293,8 @@
     _drawBleachedBase(ctx, section, isDamaged) {
       const { x, y } = section;
       const colors = Config.damagedReef.bleachedColors;
-      const halfW = section.slots.length >= 3 ? 60 : 50;
+      const halfW =
+        section.slots.length >= 4 ? 76 : section.slots.length === 3 ? 60 : 50;
 
       ctx.save();
 
@@ -425,6 +426,19 @@
           this._drawGhostMarker(ctx, species, slotMatchesSelection ? 0.92 : 0.68);
         }
 
+        // Mini species code tag below empty mixed-zone slots so complex patterns read clearly
+        if (section.isMixedSpecies && !isHovered) {
+          const code =
+            species.id === "seaFan"
+              ? "SF"
+              : species.shortName.slice(0, 2);
+          ctx.font = '700 9px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = species.accentColor;
+          ctx.fillText(code, 0, 14);
+        }
+
         // Mini species hint badge on hovered mixed-zone slot
         if (section.isMixedSpecies && isHovered) {
           ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
@@ -530,7 +544,7 @@
       if (emptyCount === 0) return;
 
       const labelText = isMixedSpecies
-        ? "Mixed Reef"
+        ? `${slots.length}-Slot Mix`
         : `Needs: ${species.shortName}`;
       const badgeY = y - 34;
 

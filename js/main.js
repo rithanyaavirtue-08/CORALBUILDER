@@ -89,7 +89,7 @@
           }
         } else {
           completionTitleEl.textContent = isFinalVictory
-            ? "Level 3 Victory!"
+            ? `Level ${snapshot.levelId} Victory!`
             : `Level ${snapshot.levelId} Complete!`;
         }
       }
@@ -107,13 +107,16 @@
           }
         } else if (isFinalVictory) {
           completionSubtitleEl.textContent =
-            "You restored the entire Grand Barrier Reef in time and conquered every ocean challenge!";
+            "You mastered the Final Reef Sanctuary across all five coral species and restored the entire ocean ecosystem!";
         } else if (nextLevelId === 2) {
           completionSubtitleEl.textContent =
             "All Calm Lagoon sections restored. Ready to swim into Level 2: Ocean Current Challenge!";
-        } else {
+        } else if (nextLevelId === 3) {
           completionSubtitleEl.textContent =
             "Level 2 complete! Level 3: Grand Barrier Rescue is now unlocked — try the large timed reef challenge!";
+        } else {
+          completionSubtitleEl.textContent =
+            "Grand Barrier Rescue complete! Level 4: Final Reef Sanctuary (complex 5-species patterns) is unlocked!";
         }
       }
       if (statRestorationEl) {
@@ -134,11 +137,13 @@
         nextLevelBtn.textContent =
           nextLevelId === 3
             ? "Unlock & Try Level 3"
+            : nextLevelId === 4
+            ? "Unlock & Enter Final Reef"
             : `Unlock & Start Level ${nextLevelId}`;
       }
       if (replayLevelBtn) {
         replayLevelBtn.textContent = isFinalVictory
-          ? "Replay Level 3"
+          ? `Replay Level ${snapshot.levelId}`
           : `Retry Level ${snapshot.levelId}`;
       }
       if (homeLevelBtn) {

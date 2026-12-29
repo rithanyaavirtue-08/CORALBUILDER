@@ -17,6 +17,7 @@
       this.rays = [];
       this.causticBands = [];
       this.plankton = [];
+      this.distantFish = [];
 
       this._initElements();
     }
@@ -33,6 +34,11 @@
       for (const mote of this.plankton) {
         mote.x *= scaleX;
         mote.y *= scaleY;
+      }
+
+      for (const fish of this.distantFish) {
+        fish.x *= scaleX;
+        fish.y *= scaleY;
       }
     }
 
@@ -67,6 +73,19 @@
         alpha: randomRange(0.22, 0.62),
         tint: Math.random() > 0.3 ? "180, 248, 255" : "255, 232, 185",
       }));
+
+      this.distantFish = Array.from({ length: 7 }, (_, i) => {
+        const dir = i % 2 === 0 ? 1 : -1;
+        return {
+          x: randomRange(40, Math.max(80, this.width - 40)),
+          y: randomRange(this.height * 0.24, this.height * 0.72),
+          dir,
+          speed: randomRange(16, 30) * dir,
+          size: randomRange(8, 14),
+          phase: i * 1.3,
+          alpha: randomRange(0.14, 0.25),
+        };
+      });
     }
 
     update(dt) {
@@ -83,6 +102,13 @@
         if (mote.y < 12) mote.y = maxY - 12;
         if (mote.y > maxY) mote.y = 14;
       }
+
+      for (const fish of this.distantFish) {
+        fish.x += fish.speed * dt;
+        fish.y += Math.sin(this.time * 1.4 + fish.phase) * 4 * dt;
+        if (fish.x > this.width + 30) fish.x = -30;
+        if (fish.x < -30) fish.x = this.width + 30;
+      }
     }
 
     render(ctx, seabedTopY) {
@@ -91,6 +117,7 @@
       this._drawCausticBands(ctx);
       this._drawLightRays(ctx);
       this._drawDistantReefSilhouettes(ctx, seabedTopY);
+      this._drawDistantFish(ctx);
       this._drawPlankton(ctx);
     }
 
@@ -207,6 +234,32 @@
       ctx.lineTo(this.width, this.height);
       ctx.closePath();
       ctx.fill();
+      ctx.restore();
+    }
+
+    _drawDistantFish(ctx) {
+      ctx.save();
+      for (const fish of this.distantFish) {
+        ctx.save();
+        ctx.translate(fish.x, fish.y);
+        ctx.scale(fish.dir, 1);
+        ctx.fillStyle = `rgba(110, 218, 242, ${fish.alpha})`;
+
+        const s = fish.size;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s, s * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tailWag = Math.sin(this.time * 6 + fish.phase) * 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.75, 0);
+        ctx.lineTo(-s * 1.35, -s * 0.36 + tailWag);
+        ctx.lineTo(-s * 1.35, s * 0.36 + tailWag);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+      }
       ctx.restore();
     }
 
