@@ -9,6 +9,8 @@
     const pauseBtn = document.getElementById("pause-btn");
     const coralPanelEl = document.getElementById("coral-panel");
     const reefProgressEl = document.getElementById("reef-progress");
+    const reefProgressFillEl = document.getElementById("reef-progress-fill");
+    const inventoryPillEl = document.getElementById("inventory-pill");
     const scorePillEl = document.getElementById("score-pill");
     const levelPillEl = document.getElementById("level-pill");
     const currentPillEl = document.getElementById("current-pill");
@@ -141,6 +143,9 @@
         if (scorePillEl) {
           scorePillEl.textContent = `Score: ${snapshot.score}`;
         }
+        if (inventoryPillEl) {
+          inventoryPillEl.textContent = `Corals: ${snapshot.remainingCorals} left`;
+        }
         if (reefProgressEl) {
           const isComplete = snapshot.remaining === 0;
           reefProgressEl.textContent = isComplete
@@ -148,14 +153,22 @@
             : `Reef: ${snapshot.restored} / ${snapshot.total} (${snapshot.percent}%)`;
           reefProgressEl.classList.toggle("is-complete", isComplete);
         }
+        if (reefProgressFillEl) {
+          reefProgressFillEl.style.width = `${snapshot.percent}%`;
+        }
       },
-      onTimerChange(timeRemaining, hasTimer) {
+      onTimerChange(seconds, isCountdown) {
         if (!timerPillEl) return;
-        timerPillEl.hidden = !hasTimer;
-        if (!hasTimer) return;
-        timerPillEl.textContent = `Time: ${formatTimer(timeRemaining)}`;
-        timerPillEl.classList.toggle("is-warning", timeRemaining <= 25 && timeRemaining > 10);
-        timerPillEl.classList.toggle("is-urgent", timeRemaining <= 10);
+        timerPillEl.hidden = false;
+        if (isCountdown) {
+          timerPillEl.textContent = `Left: ${formatTimer(seconds)}`;
+          timerPillEl.classList.toggle("is-warning", seconds <= 25 && seconds > 10);
+          timerPillEl.classList.toggle("is-urgent", seconds <= 10);
+        } else {
+          const elapsed = Math.floor(seconds || 0);
+          timerPillEl.textContent = `Time: ${formatTimer(elapsed)}`;
+          timerPillEl.classList.remove("is-warning", "is-urgent");
+        }
       },
       onCurrentChange(force, isEnabled) {
         if (!currentPillEl) return;

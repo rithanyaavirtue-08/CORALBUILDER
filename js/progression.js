@@ -27,6 +27,7 @@
       this.isLevelComplete = false;
       this.timeLimitSeconds = null;
       this.timeRemaining = null;
+      this.elapsedSeconds = 0;
       this.isTimeUp = false;
     }
 
@@ -117,6 +118,7 @@
       this.timeLimitSeconds =
         typeof level.timeLimitSeconds === "number" ? level.timeLimitSeconds : null;
       this.timeRemaining = this.timeLimitSeconds;
+      this.elapsedSeconds = 0;
       this.isTimeUp = false;
 
       if (options.resetTotalScore) {
@@ -130,21 +132,41 @@
     }
 
     updateTimer(dt) {
-      if (
-        this.timeLimitSeconds === null ||
-        this.isLevelComplete ||
-        this.isTimeUp
-      ) {
+      if (this.isLevelComplete || this.isTimeUp) {
         return { active: false, expired: false };
+      }
+
+      this.elapsedSeconds += dt;
+
+      if (this.timeLimitSeconds === null) {
+        return {
+          active: true,
+          expired: false,
+          hasCountdown: false,
+          elapsedSeconds: this.elapsedSeconds,
+          timeRemaining: null,
+        };
       }
 
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
         this.isTimeUp = true;
-        return { active: true, expired: true, timeRemaining: 0 };
+        return {
+          active: true,
+          expired: true,
+          hasCountdown: true,
+          elapsedSeconds: this.elapsedSeconds,
+          timeRemaining: 0,
+        };
       }
 
-      return { active: true, expired: false, timeRemaining: this.timeRemaining };
+      return {
+        active: true,
+        expired: false,
+        hasCountdown: true,
+        elapsedSeconds: this.elapsedSeconds,
+        timeRemaining: this.timeRemaining,
+      };
     }
 
     getAccuracy() {
@@ -153,7 +175,10 @@
       return Math.round((this.correctPlacements / total) * 100);
     }
 
-    getSnapshot(progress = { total: 0, restored: 0, remaining: 0 }) {
+    getSnapshot(
+      progress = { total: 0, restored: 0, remaining: 0 },
+      inventory = { totalRemaining: 0, bySpecies: {} }
+    ) {
       const percent =
         progress.total > 0
           ? Math.round((progress.restored / progress.total) * 100)
@@ -167,6 +192,7 @@
         hasTimer: this.timeLimitSeconds !== null,
         timeLimitSeconds: this.timeLimitSeconds,
         timeRemaining: this.timeRemaining,
+        elapsedSeconds: this.elapsedSeconds,
         isTimeUp: this.isTimeUp,
         unlockedLevelId: this.unlockedLevelId,
         hasNextLevel: this.hasNextLevel(),
@@ -180,6 +206,8 @@
         total: progress.total,
         remaining: progress.remaining,
         percent,
+        remainingCorals: inventory.totalRemaining,
+        coralInventory: inventory.bySpecies,
         isLevelComplete: this.isLevelComplete,
       };
     }

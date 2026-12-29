@@ -106,6 +106,25 @@
       return this.counts.get(id) || 0;
     }
 
+    getTotalRemaining() {
+      let total = 0;
+      for (const count of this.counts.values()) {
+        total += count;
+      }
+      return total;
+    }
+
+    getInventorySummary() {
+      const bySpecies = {};
+      let totalRemaining = 0;
+      for (const item of this.catalog) {
+        const count = this.counts.get(item.id) || 0;
+        bySpecies[item.id] = count;
+        totalRemaining += count;
+      }
+      return { totalRemaining, bySpecies };
+    }
+
     select(id) {
       const target = this.catalog.find((entry) => entry.id === id);
       if (!target) return false;

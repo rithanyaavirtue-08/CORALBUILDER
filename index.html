@@ -27,9 +27,15 @@
         <span id="current-pill" class="hud-pill hud-current" hidden>Current: Calm</span>
       </div>
       <div class="hud-controls">
-        <span id="timer-pill" class="hud-pill hud-timer" title="Countdown timer" hidden>Time: 01:30</span>
+        <span id="timer-pill" class="hud-pill hud-timer" title="Elapsed or countdown time">Time: 00:00</span>
         <span id="score-pill" class="hud-pill hud-score" title="Total Score">Score: 0</span>
-        <span id="reef-progress" class="hud-pill hud-progress" title="Restored reef slots">Reef: 0 / 10 (0%)</span>
+        <span id="inventory-pill" class="hud-pill hud-inventory" title="Remaining coral inventory">Corals: 23 left</span>
+        <div class="reef-progress-wrap" title="Restored reef slots">
+          <span id="reef-progress" class="hud-pill hud-progress">Reef: 0 / 10 (0%)</span>
+          <div class="reef-progress-track" aria-hidden="true">
+            <div id="reef-progress-fill" class="reef-progress-fill"></div>
+          </div>
+        </div>
         <span id="fps-counter" class="hud-pill" title="Frames per second">60 FPS</span>
         <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
           Pause
@@ -83,11 +89,11 @@
 
     <footer class="hud-bottom">
       <div class="status-pill">
-        <span id="phase-status">Phase 11 &middot; Advanced Placement</span>
-        <span class="divider">&bull;</span>
-        <span class="hint">Elevated &amp; Mixed Reef Zones</span>
+        <span id="phase-status">Phase 12 &middot; Time, Score &amp; Live HUD</span>
         <span class="divider">&bull;</span>
         <span class="hint">Drag or Click to Plant</span>
+        <span class="divider">&bull;</span>
+        <span class="hint">Select <kbd>1</kbd>-<kbd>5</kbd></span>
         <span class="divider">&bull;</span>
         <span class="hint">Swim <kbd>WASD</kbd> / <kbd>Arrows</kbd></span>
       </div>

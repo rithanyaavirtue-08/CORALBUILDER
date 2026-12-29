@@ -131,13 +131,22 @@
     }
 
     getGameSnapshot() {
-      return this.progression.getSnapshot(this.damagedReef.getProgress());
+      return this.progression.getSnapshot(
+        this.damagedReef.getProgress(),
+        this.coralSelection.getInventorySummary()
+      );
     }
 
     _emitStateChange() {
       const snapshot = this.getGameSnapshot();
       if (this.onProgressChange) {
         this.onProgressChange(this.damagedReef.getProgress());
+      }
+      if (this.onTimerChange) {
+        const displaySeconds = snapshot.hasTimer
+          ? snapshot.timeRemaining
+          : snapshot.elapsedSeconds;
+        this.onTimerChange(displaySeconds, snapshot.hasTimer);
       }
       if (this.onStateChange) {
         this.onStateChange(snapshot);
@@ -173,15 +182,9 @@
       this._lastTimerSecond =
         this.progression.timeRemaining !== null
           ? Math.ceil(this.progression.timeRemaining)
-          : null;
+          : 0;
       if (this.onCurrentChange) {
         this.onCurrentChange(this.oceanCurrent.getForce(), levelConfig.hasCurrents);
-      }
-      if (this.onTimerChange) {
-        this.onTimerChange(
-          this.progression.timeRemaining,
-          this.progression.timeLimitSeconds !== null
-        );
       }
       this._emitStateChange();
       return true;
@@ -331,11 +334,17 @@
 
       const timerTick = this.progression.updateTimer(dt);
       if (timerTick.active) {
-        const displaySecond = Math.ceil(timerTick.timeRemaining);
+        const displaySecond = timerTick.hasCountdown
+          ? Math.ceil(timerTick.timeRemaining)
+          : Math.floor(timerTick.elapsedSeconds);
+        const timerValue = timerTick.hasCountdown
+          ? timerTick.timeRemaining
+          : timerTick.elapsedSeconds;
+
         if (displaySecond !== this._lastTimerSecond) {
           this._lastTimerSecond = displaySecond;
           if (this.onTimerChange) {
-            this.onTimerChange(timerTick.timeRemaining, true);
+            this.onTimerChange(timerValue, timerTick.hasCountdown);
           }
         }
         if (timerTick.expired) {

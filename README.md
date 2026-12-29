@@ -59,6 +59,11 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Challenging Placement Zones** (`js/config.js`, `js/damagedReef.js`): Adds elevated reef ledges and tight mixed-species zones (e.g. `Surge Arch`, `Reef Heart`, `Sunlit Plateau`) with per-slot species requirements and narrower snap radii.
 - **Anti-Overlap & Moving-Obstacle Accuracy** (`js/damagedReef.js`, `js/placement.js`): Enforces spatial spacing (`minPlacementSpacing`), blocks double-planting onto occupied slots, and prioritizes direct slot hit-testing so species matching stays exact even while obstacles move across the reef.
 
+### Phase 12 — Time, Score, Coral Inventory & Live Restoration HUD
+- **Always-Visible Live Metrics** (`js/progression.js`, `js/coralSelection.js`, `js/game.js`, `js/main.js`, `index.html`):
+  - Displays live **Time** (elapsed `Time: MM:SS` on untimed levels, countdown `Left: MM:SS` on timed levels), **Score**, **Remaining Coral Inventory** (`Corals: N left` + per-species card counts), and **Restoration Progress** (`Reef: X / N (%)` + progress bar).
+  - Synchronously updates every HUD metric immediately upon each successful placement.
+
 ## Project Structure
 
 ```text
