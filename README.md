@@ -87,6 +87,12 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Final Level Obstacles** (`js/obstacles.js`, `js/config.js`): Level 4 (`Final Reef Sanctuary`) deploys 8 moving obstacles including gliding **Reef Mantas**, jellyfish, and sea urchins with deeper patrol clearance.
 - **Shifting Reef Sections** (`js/damagedReef.js`, `js/placement.js`, `js/game.js`): Damaged reef mounds, placement slots, and planted corals in Level 4 sway smoothly in current waves while maintaining non-overlapping bounds and synchronized hover snapping.
 
+### Phase 17 — Win & Lose System
+- **Victory & Defeat Conditions Across All Levels** (`js/config.js`, `js/progression.js`, `js/game.js`):
+  - **Victory**: Restoring 100% of damaged reef sections triggers Victory on every level (`isVictory: true`) and unlocks the next level.
+  - **Defeat**: Level 1 triggers defeat after `6` wrong-species mistakes (`too_many_mistakes`), while Levels 2, 3, and 4 trigger defeat on countdown timer expiration (`time_up` — `105s`, `90s`, `120s`), losing all `3` diver hearts to obstacles (`out_of_lives`), or depleting required corals (`out_of_corals`).
+- **Retry & Next Level Actions** (`js/main.js`, `index.html`): Displays clear **Victory!** and **Defeat** modals with **Next Level** (on Victory when unlocked), **Retry Level**, and **Back to Level 1** buttons.
+
 ## Project Structure
 
 ```text

@@ -179,6 +179,7 @@
         hasCurrents: false,
         hasObstacles: false,
         obstacleCount: 0,
+        maxMistakes: 6,
         timeLimitSeconds: null,
         coralCounts: {
           brain: 5,
@@ -197,7 +198,7 @@
         hasObstacles: true,
         obstacleCount: 4,
         strictInventory: true,
-        timeLimitSeconds: null,
+        timeLimitSeconds: 105,
         current: {
           baseSpeed: 105,
           surgeAmplitude: 55,

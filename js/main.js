@@ -75,8 +75,8 @@
         completionBadgeEl.textContent = isDefeated
           ? "Defeat"
           : isFinalVictory
-          ? "Victory · Reef Mastered!"
-          : `Level ${nextLevelId} Unlocked!`;
+          ? "Grand Victory!"
+          : "Victory!";
       }
       if (completionTitleEl) {
         if (isDefeated) {
@@ -84,39 +84,42 @@
             completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Out of Hearts`;
           } else if (snapshot.defeatReason === "out_of_corals") {
             completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Out of Corals`;
+          } else if (snapshot.defeatReason === "too_many_mistakes") {
+            completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Too Many Mistakes`;
           } else {
             completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Time's Up!`;
           }
         } else {
-          completionTitleEl.textContent = isFinalVictory
-            ? `Level ${snapshot.levelId} Victory!`
-            : `Level ${snapshot.levelId} Complete!`;
+          completionTitleEl.textContent = `Level ${snapshot.levelId} Victory!`;
         }
       }
       if (completionSubtitleEl) {
         if (isDefeated) {
           if (snapshot.defeatReason === "out_of_lives") {
             completionSubtitleEl.textContent =
-              "Moving ocean obstacles overwhelmed the diver before the reef was restored. Dodge hazards and try again!";
+              "Moving ocean obstacles overwhelmed the diver before the reef was restored. Dodge hazards and retry!";
           } else if (snapshot.defeatReason === "out_of_corals") {
             completionSubtitleEl.textContent =
               "You ran out of a required coral species before all damaged sections were restored.";
+          } else if (snapshot.defeatReason === "too_many_mistakes") {
+            completionSubtitleEl.textContent =
+              "Too many incorrect coral species placements damaged the reef bed. Check section requirements and retry!";
           } else {
             completionSubtitleEl.textContent =
-              "The rescue countdown expired before every damaged coral section was restored. Try again!";
+              "The rescue countdown expired before every damaged coral section was restored. Retry to beat the clock!";
           }
         } else if (isFinalVictory) {
           completionSubtitleEl.textContent =
             "You mastered the Final Reef Sanctuary across all five coral species and restored the entire ocean ecosystem!";
         } else if (nextLevelId === 2) {
           completionSubtitleEl.textContent =
-            "All Calm Lagoon sections restored. Ready to swim into Level 2: Ocean Current Challenge!";
+            "All Calm Lagoon sections restored! Level 2: Ocean Current Challenge is unlocked.";
         } else if (nextLevelId === 3) {
           completionSubtitleEl.textContent =
-            "Level 2 complete! Level 3: Grand Barrier Rescue is now unlocked — try the large timed reef challenge!";
+            "Ocean Current Challenge complete! Level 3: Grand Barrier Rescue is unlocked.";
         } else {
           completionSubtitleEl.textContent =
-            "Grand Barrier Rescue complete! Level 4: Final Reef Sanctuary (complex 5-species patterns) is unlocked!";
+            "Grand Barrier Rescue complete! Level 4: Final Reef Sanctuary is unlocked.";
         }
       }
       if (statRestorationEl) {
@@ -134,17 +137,10 @@
       if (nextLevelBtn) {
         nextLevelBtn.hidden =
           isDefeated || !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
-        nextLevelBtn.textContent =
-          nextLevelId === 3
-            ? "Unlock & Try Level 3"
-            : nextLevelId === 4
-            ? "Unlock & Enter Final Reef"
-            : `Unlock & Start Level ${nextLevelId}`;
+        nextLevelBtn.textContent = `Next Level (Lv ${nextLevelId})`;
       }
       if (replayLevelBtn) {
-        replayLevelBtn.textContent = isFinalVictory
-          ? `Replay Level ${snapshot.levelId}`
-          : `Retry Level ${snapshot.levelId}`;
+        replayLevelBtn.textContent = `Retry Level ${snapshot.levelId}`;
       }
       if (homeLevelBtn) {
         homeLevelBtn.hidden = snapshot.levelId === 1 && !isDefeated;

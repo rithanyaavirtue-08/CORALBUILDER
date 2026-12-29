@@ -24,6 +24,9 @@
       this.bestStreak = 0;
       this.correctPlacements = 0;
       this.incorrectPlacements = 0;
+      this.levelMistakes = 0;
+      this.maxMistakes = null;
+      this.outcome = "playing"; // "playing" | "victory" | "defeat"
       this.isLevelComplete = false;
       this.timeLimitSeconds = null;
       this.timeRemaining = null;
@@ -74,6 +77,7 @@
           points += Math.round(this.timeRemaining) * (this.scoring.timeBonusPerSecond || 10);
         }
         this.isLevelComplete = true;
+        this.outcome = "victory";
         if (this.hasNextLevel()) {
           this.unlockedLevelId = Math.max(
             this.unlockedLevelId,
@@ -98,15 +102,24 @@
     recordIncorrect() {
       this.streak = 0;
       this.incorrectPlacements += 1;
+      this.levelMistakes += 1;
       const penalty = Math.min(this.score, this.scoring.incorrectPenalty);
       this.score = Math.max(0, this.score - penalty);
       this.levelScore = Math.max(0, this.levelScore - penalty);
+
+      if (this.maxMistakes !== null && this.levelMistakes >= this.maxMistakes) {
+        this.triggerDefeat("too_many_mistakes");
+      }
 
       return {
         penalty,
         score: this.score,
         levelScore: this.levelScore,
         streak: this.streak,
+        levelMistakes: this.levelMistakes,
+        maxMistakes: this.maxMistakes,
+        defeated: this.isDefeated,
+        defeatReason: this.defeatReason,
       };
     }
 
@@ -117,8 +130,7 @@
       }
       this.lives = Math.max(0, this.lives - 1);
       if (this.lives <= 0) {
-        this.isDefeated = true;
-        this.defeatReason = "out_of_lives";
+        this.triggerDefeat("out_of_lives");
       }
       return {
         lives: this.lives,
@@ -131,6 +143,7 @@
     triggerDefeat(reason) {
       if (this.isLevelComplete || this.isDefeated) return false;
       this.isDefeated = true;
+      this.outcome = "defeat";
       this.defeatReason = reason;
       if (reason === "time_up") {
         this.isTimeUp = true;
@@ -146,6 +159,10 @@
       this.currentLevelId = levelId;
       this.levelScore = 0;
       this.streak = 0;
+      this.levelMistakes = 0;
+      this.maxMistakes =
+        typeof level.maxMistakes === "number" ? level.maxMistakes : null;
+      this.outcome = "playing";
       this.isLevelComplete = false;
       this.timeLimitSeconds =
         typeof level.timeLimitSeconds === "number" ? level.timeLimitSeconds : null;
@@ -186,9 +203,7 @@
 
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
-        this.isTimeUp = true;
-        this.isDefeated = true;
-        this.defeatReason = "time_up";
+        this.triggerDefeat("time_up");
         return {
           active: true,
           expired: true,
@@ -235,6 +250,10 @@
         isTimeUp: this.isTimeUp,
         lives: this.lives,
         maxLives: this.maxLives,
+        levelMistakes: this.levelMistakes,
+        maxMistakes: this.maxMistakes,
+        outcome: this.outcome,
+        isVictory: this.outcome === "victory",
         isDefeated: this.isDefeated,
         defeatReason: this.defeatReason,
         unlockedLevelId: this.unlockedLevelId,

@@ -137,8 +137,11 @@
           this.onLevelComplete(this.getGameSnapshot());
         }
       } else if (outcome.reason === "mismatch") {
-        this.progression.recordIncorrect();
+        const res = this.progression.recordIncorrect();
         this._emitStateChange();
+        if (res.defeated && this.onDefeat) {
+          this.onDefeat(this.getGameSnapshot());
+        }
       }
     }
 
