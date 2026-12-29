@@ -159,26 +159,6 @@
       return true;
     }
 
-    resetCounts(countsMap = null) {
-      for (const item of this.catalog) {
-        const nextCount =
-          countsMap && countsMap[item.id] !== undefined
-            ? countsMap[item.id]
-            : item.initialCount || 0;
-        this.counts.set(item.id, Math.max(0, nextCount));
-      }
-      if (this.catalog.length > 0) {
-        this.selectedId = this.catalog[0].id;
-      }
-      this.updatePanelState();
-      if (this.onInventoryChange) {
-        this.onInventoryChange(this.getItems());
-      }
-      if (this.onSelect) {
-        this.onSelect(this.getSelected());
-      }
-    }
-
     consumeSelected() {
       return this.consumeById(this.selectedId);
     }

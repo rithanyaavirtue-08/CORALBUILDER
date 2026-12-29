@@ -78,6 +78,7 @@
     }
 
     startCardDrag(speciesId, event) {
+      if (this.isPausedFn()) return;
       if (event && event.button !== undefined && event.button !== 0) return;
 
       const coords = this._toCanvasCoords(
@@ -95,6 +96,7 @@
     }
 
     _handleCanvasPointerDown(event) {
+      if (this.isPausedFn()) return;
       if (event && event.button !== undefined && event.button !== 0) return;
       const coords = this._toCanvasCoords(event.clientX, event.clientY);
       this._canvasPointerDown = {
@@ -392,17 +394,21 @@
       };
     }
 
-    reset() {
+    cancelDrag() {
       this._pendingCardDrag = null;
       this._canvasPointerDown = null;
       this.isDragging = false;
       this.dragSpeciesId = null;
       this.hoverSlot = null;
-      this.particles = [];
-      this.floatingMessages = [];
       if (this.canvas) {
         this.canvas.style.cursor = "default";
       }
+    }
+
+    reset() {
+      this.cancelDrag();
+      this.particles = [];
+      this.floatingMessages = [];
     }
 
     _spawnRestorationEffect(x, y, species) {

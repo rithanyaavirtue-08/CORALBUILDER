@@ -340,8 +340,11 @@
     setPaused(paused) {
       if (this.isPaused === paused) return;
       this.isPaused = paused;
-      if (paused && this.input) {
+      if (this.input) {
         this.input.clear();
+      }
+      if (paused && this.placement && this.placement.cancelDrag) {
+        this.placement.cancelDrag();
       }
       if (!paused) {
         this.lastTimestamp = performance.now();
@@ -353,8 +356,11 @@
 
     setMenuOpen(isOpen) {
       this.isMenuOpen = Boolean(isOpen);
-      if (this.isMenuOpen && this.input) {
+      if (this.input) {
         this.input.clear();
+      }
+      if (this.isMenuOpen && this.placement && this.placement.cancelDrag) {
+        this.placement.cancelDrag();
       }
       if (!this.isMenuOpen) {
         this.lastTimestamp = performance.now();

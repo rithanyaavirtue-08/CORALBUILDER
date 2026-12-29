@@ -36,6 +36,13 @@
       this.lives = null;
       this.isDefeated = false;
       this.defeatReason = null;
+      this._levelEntryStats = {
+        levelId: 1,
+        score: 0,
+        bestStreak: 0,
+        correctPlacements: 0,
+        incorrectPlacements: 0,
+      };
     }
 
     getLevelConfig(levelId = this.currentLevelId) {
@@ -156,6 +163,38 @@
         return false;
       }
       const level = this.getLevelConfig(levelId);
+      const isRetrySameLevel =
+        !options.resetTotalScore &&
+        this._levelEntryStats &&
+        this._levelEntryStats.levelId === levelId;
+
+      if (options.resetTotalScore) {
+        this.score = 0;
+        this.bestStreak = 0;
+        this.correctPlacements = 0;
+        this.incorrectPlacements = 0;
+        this._levelEntryStats = {
+          levelId,
+          score: 0,
+          bestStreak: 0,
+          correctPlacements: 0,
+          incorrectPlacements: 0,
+        };
+      } else if (isRetrySameLevel) {
+        this.score = this._levelEntryStats.score;
+        this.bestStreak = this._levelEntryStats.bestStreak;
+        this.correctPlacements = this._levelEntryStats.correctPlacements;
+        this.incorrectPlacements = this._levelEntryStats.incorrectPlacements;
+      } else {
+        this._levelEntryStats = {
+          levelId,
+          score: this.score,
+          bestStreak: this.bestStreak,
+          correctPlacements: this.correctPlacements,
+          incorrectPlacements: this.incorrectPlacements,
+        };
+      }
+
       this.currentLevelId = levelId;
       this.levelScore = 0;
       this.streak = 0;
@@ -173,13 +212,6 @@
       this.lives = this.maxLives;
       this.isDefeated = false;
       this.defeatReason = null;
-
-      if (options.resetTotalScore) {
-        this.score = 0;
-        this.bestStreak = 0;
-        this.correctPlacements = 0;
-        this.incorrectPlacements = 0;
-      }
 
       return true;
     }

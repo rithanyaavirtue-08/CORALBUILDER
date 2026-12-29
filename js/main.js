@@ -77,6 +77,13 @@
       if (completionModalEl) {
         completionModalEl.hidden = true;
       }
+      if (feedbackTimeoutId !== null) {
+        clearTimeout(feedbackTimeoutId);
+        feedbackTimeoutId = null;
+      }
+      if (feedbackBannerEl) {
+        feedbackBannerEl.hidden = true;
+      }
     }
 
     function showCompletionModal(snapshot) {
@@ -159,7 +166,7 @@
         replayLevelBtn.textContent = `Retry Level ${snapshot.levelId}`;
       }
       if (homeLevelBtn) {
-        homeLevelBtn.hidden = snapshot.levelId === 1 && !isDefeated;
+        homeLevelBtn.hidden = snapshot.levelId === 1;
       }
 
       completionModalEl.hidden = false;
@@ -202,15 +209,13 @@
         }
         if (inventoryPillEl) {
           inventoryPillEl.textContent = snapshot.strictInventory
-            ? `Corals: ${snapshot.remainingCorals} left · Limited`
+            ? `Corals: ${snapshot.remainingCorals} · Ltd`
             : `Corals: ${snapshot.remainingCorals} left`;
           inventoryPillEl.classList.toggle("is-limited", snapshot.strictInventory);
         }
         if (reefProgressEl) {
           const isComplete = snapshot.remaining === 0;
-          reefProgressEl.textContent = isComplete
-            ? `Reef: ${snapshot.restored} / ${snapshot.total} (100%)`
-            : `Reef: ${snapshot.restored} / ${snapshot.total} (${snapshot.percent}%)`;
+          reefProgressEl.textContent = `Reef: ${snapshot.restored}/${snapshot.total} (${snapshot.percent}%)`;
           reefProgressEl.classList.toggle("is-complete", isComplete);
         }
         if (reefProgressFillEl) {
@@ -234,7 +239,10 @@
         if (!currentPillEl) return;
         currentPillEl.hidden = !isEnabled;
         if (isEnabled && force) {
-          currentPillEl.textContent = `Current: ${force.directionLabel}`;
+          currentPillEl.textContent = `Flow: ${force.directionLabel.replace(
+            "Moderate",
+            "Mod"
+          )}`;
         }
       },
       onLevelComplete(snapshot) {
@@ -343,6 +351,8 @@
     for (const btn of levelButtons) {
       btn.addEventListener("click", () => {
         const targetId = Number(btn.dataset.levelId);
+        soundManager.playClick();
+        soundManager.startMusic();
         hideCompletionModal();
         mainMenu.close();
         game.startLevel(targetId);
@@ -351,6 +361,8 @@
 
     if (nextLevelBtn) {
       nextLevelBtn.addEventListener("click", () => {
+        soundManager.playClick();
+        soundManager.startMusic();
         hideCompletionModal();
         game.unlockAndStartNextLevel();
       });
@@ -359,6 +371,8 @@
     if (replayLevelBtn) {
       replayLevelBtn.addEventListener("click", () => {
         const snapshot = game.getGameSnapshot();
+        soundManager.playClick();
+        soundManager.startMusic();
         hideCompletionModal();
         game.startLevel(snapshot.levelId);
       });
@@ -366,6 +380,8 @@
 
     if (homeLevelBtn) {
       homeLevelBtn.addEventListener("click", () => {
+        soundManager.playClick();
+        soundManager.startMusic();
         hideCompletionModal();
         game.startLevel(1, { resetTotalScore: true });
       });
@@ -373,6 +389,7 @@
 
     if (pauseBtn) {
       pauseBtn.addEventListener("click", () => {
+        soundManager.playClick();
         game.togglePause();
       });
     }
@@ -382,10 +399,27 @@
     });
 
     window.addEventListener("keydown", (event) => {
+      const isModalOpen = Boolean(completionModalEl && !completionModalEl.hidden);
+
       if (mainMenu && mainMenu.isOpen()) {
         if (event.code === "Escape") {
-          mainMenu.showView("home");
+          if (mainMenu.activeView !== "home") {
+            mainMenu.showView("home");
+          } else {
+            mainMenu.close();
+            game.setMenuOpen(false);
+          }
         }
+        return;
+      }
+
+      if (isModalOpen) {
+        return;
+      }
+
+      if (event.code === "Escape" && !event.repeat && mainMenu) {
+        soundManager.playClick();
+        mainMenu.open("home");
         return;
       }
 
@@ -401,7 +435,10 @@
     });
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        if (game.input) game.input.clear();
+        if (game.placement && game.placement.cancelDrag) game.placement.cancelDrag();
+      } else {
         game.lastTimestamp = performance.now();
       }
     });

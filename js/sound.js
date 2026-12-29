@@ -23,6 +23,7 @@
       this._ambientNode = null;
       this._ambientGain = null;
       this._musicTimerId = null;
+      this._musicRequested = false;
       this._melodyIndex = 0;
       this._lastBubbleTime = 0;
 
@@ -149,11 +150,21 @@
     setVolume(value) {
       this.volume = clamp(Number(value) || 0, 0, 1);
       this._updateAmbientState();
+      if (
+        this.volume > 0 &&
+        !this.muted &&
+        this.musicEnabled &&
+        this._musicRequested &&
+        this._musicTimerId === null
+      ) {
+        this.startMusic();
+      }
       this._saveSettings();
       return this.volume;
     }
 
     startMusic() {
+      this._musicRequested = true;
       if (this.muted || !this.musicEnabled || this.volume <= 0) return;
       if (this._musicTimerId !== null) return;
 
