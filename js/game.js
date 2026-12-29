@@ -187,7 +187,10 @@
       }
 
       const levelConfig = this.progression.getLevelConfig(levelId);
-      this.damagedReef.loadSections(levelConfig.sections);
+      this.damagedReef.loadSections(levelConfig.sections, {
+        enabled: Boolean(levelConfig.hasShiftingSections),
+        ...(levelConfig.shiftConfig || {}),
+      });
       this.coralSelection.resetCounts(levelConfig.coralCounts);
       this.oceanCurrent.configure(
         Boolean(levelConfig.hasCurrents),
@@ -195,7 +198,11 @@
       );
       this.obstacles.configure(
         Boolean(levelConfig.hasObstacles),
-        levelConfig.obstacleCount || 0
+        levelConfig.obstacleCount || 0,
+        {
+          includeMantas: Boolean(levelConfig.includeMantas),
+          deepPatrol: Boolean(levelConfig.deepPatrol),
+        }
       );
       this.placement.reset();
       this.input.clear();
@@ -406,7 +413,9 @@
 
           if (this.onFeedback) {
             const label =
-              hitResult.obstacle.kind === "jellyfish"
+              hitResult.obstacle.kind === "manta"
+                ? "⚡ Manta glide! Watch the reef!"
+                : hitResult.obstacle.kind === "jellyfish"
                 ? "⚡ Jellyfish nudge! Swim clear!"
                 : "⚡ Urchin bump! Watch the current!";
             this.onFeedback({ type: "incorrect", message: label });

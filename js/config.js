@@ -382,10 +382,18 @@
       {
         id: 4,
         name: "Final Reef Sanctuary",
-        subtitle: "Master complex multi-species patterns across all 8 final reef zones with exact inventory!",
+        subtitle: "Navigate final obstacles and shifting reef sections to restore all 8 sanctuary zones!",
         hasCurrents: true,
         hasObstacles: true,
-        obstacleCount: 6,
+        includeMantas: true,
+        deepPatrol: true,
+        obstacleCount: 8,
+        hasShiftingSections: true,
+        shiftConfig: {
+          ampX: 18,
+          ampY: 5,
+          speed: 0.78,
+        },
         strictInventory: true,
         timeLimitSeconds: 120,
         current: {

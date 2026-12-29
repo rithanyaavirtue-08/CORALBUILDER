@@ -14,39 +14,50 @@
       this.getSeabedTopY = getSeabedTopY || (() => this.height * 0.84);
 
       this.enabled = false;
+      this.deepPatrol = false;
       this.time = 0;
       this.obstacles = [];
     }
 
-    configure(enabled, count = 4) {
+    configure(enabled, count = 4, options = {}) {
       this.enabled = Boolean(enabled) && count > 0;
+      this.deepPatrol = Boolean(options.deepPatrol);
+      const includeMantas = Boolean(options.includeMantas);
       this.time = 0;
       this.obstacles = [];
 
       if (!this.enabled) return;
 
       const band = this._getPatrolBand();
+      const kinds = includeMantas
+        ? ["jellyfish", "urchin", "manta"]
+        : ["jellyfish", "urchin"];
+
       for (let i = 0; i < count; i++) {
         const slotRatio = (i + 0.5) / count;
-        const kind = i % 2 === 0 ? "jellyfish" : "urchin";
+        const kind = kinds[i % kinds.length];
         const baseX = clamp(slotRatio * this.width, 60, Math.max(60, this.width - 60));
-        const verticalRatio = 0.25 + ((i * 0.37) % 0.58);
+        const verticalRatio = 0.22 + ((i * 0.37) % 0.64);
         const baseY = band.minY + verticalRatio * (band.maxY - band.minY);
+        const dir = i % 2 === 0 ? 1 : -1;
 
         this.obstacles.push({
           id: `obs-${i + 1}`,
           kind,
           x: baseX,
           y: baseY,
-          radius: kind === "jellyfish" ? 19 : 16,
-          baseVx: (i % 2 === 0 ? 1 : -1) * (34 + (i % 3) * 14),
-          bobAmp: kind === "jellyfish" ? 16 : 9,
-          bobFreq: kind === "jellyfish" ? 1.8 : 1.3,
+          radius: kind === "manta" ? 21 : kind === "jellyfish" ? 19 : 16,
+          baseVx: dir * (kind === "manta" ? 56 + (i % 2) * 16 : 34 + (i % 3) * 14),
+          facing: dir,
+          bobAmp: kind === "manta" ? 12 : kind === "jellyfish" ? 16 : 9,
+          bobFreq: kind === "manta" ? 1.5 : kind === "jellyfish" ? 1.8 : 1.3,
           phase: i * 1.4,
           rotation: 0,
-          spinSpeed: (i % 2 === 0 ? 1 : -1) * 1.4,
+          spinSpeed: dir * 1.4,
           tint:
-            kind === "jellyfish"
+            kind === "manta"
+              ? { body: "#0ea5e9", wing: "#38bdf8", belly: "#bae6fd" }
+              : kind === "jellyfish"
               ? i % 4 === 0
                 ? { bell: "#e879f9", glow: "#f5d0fe", tentacle: "#c084fc" }
                 : { bell: "#38bdf8", glow: "#bae6fd", tentacle: "#818cf8" }
@@ -58,7 +69,8 @@
     _getPatrolBand() {
       const minY = 162;
       const seabedTop = this.getSeabedTopY();
-      const maxY = Math.max(minY + 40, seabedTop - 74);
+      const bottomClearance = this.deepPatrol ? 46 : 74;
+      const maxY = Math.max(minY + 40, seabedTop - bottomClearance);
       return { minY, maxY };
     }
 
@@ -98,6 +110,9 @@
         obs.x += vx * dt;
         obs.y += vy * dt;
         obs.rotation += obs.spinSpeed * dt;
+        if (Math.abs(vx) > 2) {
+          obs.facing = vx >= 0 ? 1 : -1;
+        }
 
         // Horizontal screen wrap
         if (obs.x > this.width + obs.radius + 16) {
@@ -155,6 +170,8 @@
       for (const obs of this.obstacles) {
         if (obs.kind === "jellyfish") {
           this._drawJellyfish(ctx, obs);
+        } else if (obs.kind === "manta") {
+          this._drawManta(ctx, obs);
         } else {
           this._drawUrchin(ctx, obs);
         }
@@ -251,6 +268,48 @@
       ctx.beginPath();
       ctx.arc(-3.2, -1, 1.0, 0, Math.PI * 2);
       ctx.arc(3.8, -1, 1.0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    _drawManta(ctx, obs) {
+      const flap = Math.sin(this.time * 4.2 + obs.phase) * 7;
+
+      ctx.save();
+      ctx.translate(obs.x, obs.y);
+      ctx.scale(obs.facing || 1, 1);
+
+      // Trailing whip tail
+      ctx.strokeStyle = obs.tint.body;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-14, 0);
+      ctx.quadraticCurveTo(-24, flap * 0.35, -33, -flap * 0.25);
+      ctx.stroke();
+
+      // Gliding pectoral wings
+      ctx.fillStyle = obs.tint.wing;
+      ctx.beginPath();
+      ctx.moveTo(18, 0);
+      ctx.quadraticCurveTo(2, -18 + flap, -14, -3);
+      ctx.quadraticCurveTo(-6, 0, -14, 3);
+      ctx.quadraticCurveTo(2, 18 - flap, 18, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Belly highlight & subtle spots
+      ctx.fillStyle = obs.tint.belly;
+      ctx.beginPath();
+      ctx.ellipse(2, 0, 9, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Eyes
+      ctx.fillStyle = "#082f49";
+      ctx.beginPath();
+      ctx.arc(11, -3.2, 1.5, 0, Math.PI * 2);
+      ctx.arc(11, 3.2, 1.5, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();

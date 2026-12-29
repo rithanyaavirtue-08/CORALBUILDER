@@ -20,10 +20,37 @@
       );
 
       this.sections = [];
+      this.shiftingConfig = {
+        enabled: false,
+        ampX: 18,
+        ampY: 5,
+        speed: 0.78,
+      };
       this._initSections();
     }
 
-    loadSections(sectionDefs = null) {
+    setShifting(enabled, shiftConfig = null) {
+      this.shiftingConfig = {
+        enabled: Boolean(enabled),
+        ampX: (shiftConfig && shiftConfig.ampX) || 18,
+        ampY: (shiftConfig && shiftConfig.ampY) || 5,
+        speed: (shiftConfig && shiftConfig.speed) || 0.78,
+      };
+      this._updatePositions();
+    }
+
+    loadSections(sectionDefs = null, shiftingOptions = null) {
+      this.time = 0;
+      if (shiftingOptions && shiftingOptions.enabled) {
+        this.shiftingConfig = {
+          enabled: true,
+          ampX: shiftingOptions.ampX || 18,
+          ampY: shiftingOptions.ampY || 5,
+          speed: shiftingOptions.speed || 0.78,
+        };
+      } else {
+        this.shiftingConfig.enabled = false;
+      }
       this._initSections(sectionDefs);
     }
 
@@ -86,10 +113,27 @@
 
     _updatePositions() {
       const marginX = 68;
-      for (const section of this.sections) {
+      for (let i = 0; i < this.sections.length; i++) {
+        const section = this.sections[i];
         const rawX = section.xRatio * this.width;
-        section.x = clamp(rawX, marginX, Math.max(marginX, this.width - marginX));
-        section.y = this.getFloorYAt(section.x) + section.yOffset;
+        let shiftX = 0;
+        let shiftY = 0;
+
+        if (this.shiftingConfig.enabled) {
+          shiftX =
+            Math.sin(this.time * this.shiftingConfig.speed + i * 0.95) *
+            this.shiftingConfig.ampX;
+          shiftY =
+            Math.cos(this.time * (this.shiftingConfig.speed * 1.25) + i * 1.1) *
+            this.shiftingConfig.ampY;
+        }
+
+        section.x = clamp(
+          rawX + shiftX,
+          marginX,
+          Math.max(marginX, this.width - marginX)
+        );
+        section.y = this.getFloorYAt(section.x) + section.yOffset + shiftY;
 
         for (const slot of section.slots) {
           slot.x = section.x + slot.offsetX;
@@ -109,6 +153,9 @@
 
     update(dt) {
       this.time += dt;
+      if (this.shiftingConfig.enabled) {
+        this._updatePositions();
+      }
       for (const section of this.sections) {
         for (const slot of section.slots) {
           if (slot.plantedCoral) {
@@ -298,8 +345,10 @@
 
       ctx.save();
 
-      // Soft seabed shadow under bleached reef rubble
-      ctx.fillStyle = "rgba(42, 32, 24, 0.24)";
+      // Soft seabed shadow under bleached reef rubble (with subtle drift ripple if shifting)
+      ctx.fillStyle = this.shiftingConfig.enabled
+        ? "rgba(92, 225, 230, 0.16)"
+        : "rgba(42, 32, 24, 0.24)";
       ctx.beginPath();
       ctx.ellipse(x, y + 9, halfW + 4, 13, 0, 0, Math.PI * 2);
       ctx.fill();
