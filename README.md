@@ -64,6 +64,21 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
   - Displays live **Time** (elapsed `Time: MM:SS` on untimed levels, countdown `Left: MM:SS` on timed levels), **Score**, **Remaining Coral Inventory** (`Corals: N left` + per-species card counts), and **Restoration Progress** (`Reef: X / N (%)` + progress bar).
   - Synchronously updates every HUD metric immediately upon each successful placement.
 
+### Phase 11 — Advanced Placement & Anti-Overlap Validation
+- **Challenging Placement Zones** (`js/config.js`, `js/damagedReef.js`): Adds elevated reef ledges and tight mixed-species zones (e.g. `Surge Arch`, `Reef Heart`, `Sunlit Plateau`) with per-slot species requirements and narrower snap radii.
+- **Anti-Overlap & Moving-Obstacle Accuracy** (`js/damagedReef.js`, `js/placement.js`): Enforces spatial spacing (`minPlacementSpacing`), blocks double-planting onto occupied slots, and prioritizes direct slot hit-testing so species matching stays exact even while obstacles move across the reef.
+
+### Phase 12 — Time, Score, Coral Inventory & Live Restoration HUD
+- **Always-Visible Live Metrics** (`js/progression.js`, `js/coralSelection.js`, `js/game.js`, `js/main.js`, `index.html`):
+  - Displays live **Time** (elapsed `Time: MM:SS` on untimed levels, countdown `Left: MM:SS` on timed levels), **Score**, **Remaining Coral Inventory** (`Corals: N left` + per-species card counts), and **Restoration Progress** (`Reef: X / N (%)` + progress bar).
+  - Synchronously updates every HUD metric immediately upon each successful placement.
+
+### Phase 13 — Level 2 Completion, Level 3 Victory & Defeat Conditions
+- **Level 2 Completion -> Unlock & Try Level 3** (`js/progression.js`, `js/main.js`, `index.html`): Completing all Level 2 damaged reef sections displays the completion screen and offers **"Unlock & Try Level 3"**.
+- **Level 3 Victory & Defeat Conditions** (`js/progression.js`, `js/game.js`, `js/main.js`):
+  - **Victory**: Restoring 100% of the reef displays the Victory completion screen with final stats and replay options.
+  - **Defeat**: Triggered on countdown expiration (`time_up`), losing all 3 diver hearts (`#lives-pill`) to moving obstacles (`out_of_lives`), or depleting required coral stock (`out_of_corals`), presenting a clear Defeat screen with retry and Level 1 options.
+
 ## Project Structure
 
 ```text

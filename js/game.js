@@ -29,6 +29,7 @@
       this.onCurrentChange = options.onCurrentChange || null;
       this.onTimerChange = options.onTimerChange || null;
       this.onTimeUp = options.onTimeUp || null;
+      this.onDefeat = options.onDefeat || null;
 
       this.width = 0;
       this.height = 0;
@@ -90,7 +91,8 @@
         isPausedFn: () =>
           this.isPaused ||
           this.progression.isLevelComplete ||
-          this.progression.isTimeUp,
+          this.progression.isTimeUp ||
+          this.progression.isDefeated,
         onSpawnBubble: (x, y, bubbleOptions) => {
           this.bubbles.spawnBubble(x, y, bubbleOptions);
         },
@@ -119,6 +121,16 @@
           sectionRestored: outcome.sectionRestored,
           isLevelComplete,
         });
+
+        if (!isLevelComplete && this._hasMissingRequiredCorals()) {
+          this.progression.triggerDefeat("out_of_corals");
+          this._emitStateChange();
+          if (this.onDefeat) {
+            this.onDefeat(this.getGameSnapshot());
+          }
+          return;
+        }
+
         this._emitStateChange();
 
         if (isLevelComplete && this.onLevelComplete) {
@@ -128,6 +140,15 @@
         this.progression.recordIncorrect();
         this._emitStateChange();
       }
+    }
+
+    _hasMissingRequiredCorals() {
+      for (const slot of this.damagedReef.getEmptySlots()) {
+        if (this.coralSelection.getCount(slot.requiredSpecies) <= 0) {
+          return true;
+        }
+      }
+      return false;
     }
 
     getGameSnapshot() {
@@ -349,26 +370,47 @@
         }
         if (timerTick.expired) {
           this._emitStateChange();
+          const snapshot = this.getGameSnapshot();
           if (this.onTimeUp) {
-            this.onTimeUp(this.getGameSnapshot());
+            this.onTimeUp(snapshot);
+          }
+          if (this.onDefeat) {
+            this.onDefeat(snapshot);
           }
         }
       }
 
-      this.diver.update(
-        dt,
-        this.input.getMovementVector(),
-        this._getWorldBounds(),
-        currentForce
-      );
-      this.obstacles.update(dt, currentForce);
-      const hitResult = this.obstacles.checkDiverCollision(this.diver);
-      if (hitResult.hit && this.onFeedback) {
-        const label =
-          hitResult.obstacle.kind === "jellyfish"
-            ? "⚡ Jellyfish nudge! Swim clear!"
-            : "⚡ Urchin bump! Watch the current!";
-        this.onFeedback({ type: "incorrect", message: label });
+      if (
+        !this.progression.isLevelComplete &&
+        !this.progression.isDefeated &&
+        !this.progression.isTimeUp
+      ) {
+        this.diver.update(
+          dt,
+          this.input.getMovementVector(),
+          this._getWorldBounds(),
+          currentForce
+        );
+        this.obstacles.update(dt, currentForce);
+        const hitResult = this.obstacles.checkDiverCollision(this.diver);
+        if (hitResult.hit) {
+          const hitOutcome = this.progression.recordObstacleHit();
+          this._emitStateChange();
+
+          if (this.onFeedback) {
+            const label =
+              hitResult.obstacle.kind === "jellyfish"
+                ? "⚡ Jellyfish nudge! Swim clear!"
+                : "⚡ Urchin bump! Watch the current!";
+            this.onFeedback({ type: "incorrect", message: label });
+          }
+
+          if (hitOutcome.defeated && this.onDefeat) {
+            this.onDefeat(this.getGameSnapshot());
+          }
+        }
+      } else {
+        this.obstacles.update(dt, currentForce);
       }
 
       this.bubbles.update(dt);

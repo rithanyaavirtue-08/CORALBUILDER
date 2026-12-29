@@ -13,6 +13,7 @@
     const inventoryPillEl = document.getElementById("inventory-pill");
     const scorePillEl = document.getElementById("score-pill");
     const levelPillEl = document.getElementById("level-pill");
+    const livesPillEl = document.getElementById("lives-pill");
     const currentPillEl = document.getElementById("current-pill");
     const timerPillEl = document.getElementById("timer-pill");
     const feedbackBannerEl = document.getElementById("feedback-banner");
@@ -28,6 +29,7 @@
     const statAccuracyEl = document.getElementById("stat-accuracy");
     const nextLevelBtn = document.getElementById("next-level-btn");
     const replayLevelBtn = document.getElementById("replay-level-btn");
+    const homeLevelBtn = document.getElementById("home-level-btn");
 
     let feedbackTimeoutId = null;
 
@@ -64,36 +66,54 @@
     function showCompletionModal(snapshot) {
       if (!completionModalEl) return;
 
-      const isTimeout = Boolean(snapshot.isTimeUp);
-      const isFinalVictory = !isTimeout && !snapshot.hasNextLevel;
+      const isDefeated = Boolean(snapshot.isDefeated || snapshot.isTimeUp);
+      const isFinalVictory = !isDefeated && !snapshot.hasNextLevel;
       const nextLevelId = snapshot.levelId + 1;
 
       if (completionBadgeEl) {
-        completionBadgeEl.classList.toggle("is-timeout", isTimeout);
-        completionBadgeEl.textContent = isTimeout
-          ? "Time's Up!"
+        completionBadgeEl.classList.toggle("is-defeat", isDefeated);
+        completionBadgeEl.textContent = isDefeated
+          ? "Defeat"
           : isFinalVictory
-          ? "Reef Mastered!"
+          ? "Victory · Reef Mastered!"
           : `Level ${nextLevelId} Unlocked!`;
       }
       if (completionTitleEl) {
-        completionTitleEl.textContent = isTimeout
-          ? `Level ${snapshot.levelId} Timed Out`
-          : `Level ${snapshot.levelId} Complete!`;
+        if (isDefeated) {
+          if (snapshot.defeatReason === "out_of_lives") {
+            completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Out of Hearts`;
+          } else if (snapshot.defeatReason === "out_of_corals") {
+            completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Out of Corals`;
+          } else {
+            completionTitleEl.textContent = `Level ${snapshot.levelId} Defeat — Time's Up!`;
+          }
+        } else {
+          completionTitleEl.textContent = isFinalVictory
+            ? "Level 3 Victory!"
+            : `Level ${snapshot.levelId} Complete!`;
+        }
       }
       if (completionSubtitleEl) {
-        if (isTimeout) {
-          completionSubtitleEl.textContent =
-            "The ocean rescue timer ran out before all reef sections were restored. Try again or return to Level 1!";
+        if (isDefeated) {
+          if (snapshot.defeatReason === "out_of_lives") {
+            completionSubtitleEl.textContent =
+              "Moving ocean obstacles overwhelmed the diver before the reef was restored. Dodge hazards and try again!";
+          } else if (snapshot.defeatReason === "out_of_corals") {
+            completionSubtitleEl.textContent =
+              "You ran out of a required coral species before all damaged sections were restored.";
+          } else {
+            completionSubtitleEl.textContent =
+              "The rescue countdown expired before every damaged coral section was restored. Try again!";
+          }
         } else if (isFinalVictory) {
           completionSubtitleEl.textContent =
-            "You restored the Grand Barrier Reef in time and mastered every ocean challenge!";
+            "You restored the entire Grand Barrier Reef in time and conquered every ocean challenge!";
         } else if (nextLevelId === 2) {
           completionSubtitleEl.textContent =
-            "All Calm Lagoon sections restored. Swim into Level 2: Ocean Current Challenge!";
+            "All Calm Lagoon sections restored. Ready to swim into Level 2: Ocean Current Challenge!";
         } else {
           completionSubtitleEl.textContent =
-            "Ocean Current Challenge complete! Level 3: Grand Barrier Rescue (Large Reef + Countdown) is unlocked!";
+            "Level 2 complete! Level 3: Grand Barrier Rescue is now unlocked — try the large timed reef challenge!";
         }
       }
       if (statRestorationEl) {
@@ -110,13 +130,19 @@
       }
       if (nextLevelBtn) {
         nextLevelBtn.hidden =
-          isTimeout || !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
-        nextLevelBtn.textContent = `Unlock & Start Level ${nextLevelId}`;
+          isDefeated || !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
+        nextLevelBtn.textContent =
+          nextLevelId === 3
+            ? "Unlock & Try Level 3"
+            : `Unlock & Start Level ${nextLevelId}`;
       }
       if (replayLevelBtn) {
         replayLevelBtn.textContent = isFinalVictory
-          ? "Play Again (Level 1)"
+          ? "Replay Level 3"
           : `Retry Level ${snapshot.levelId}`;
+      }
+      if (homeLevelBtn) {
+        homeLevelBtn.hidden = snapshot.levelId === 1 && !isDefeated;
       }
 
       completionModalEl.hidden = false;
@@ -139,6 +165,15 @@
         updateLevelNav(snapshot);
         if (levelPillEl) {
           levelPillEl.textContent = `Lv ${snapshot.levelId} · ${snapshot.levelName}`;
+        }
+        if (livesPillEl) {
+          const showLives = snapshot.maxLives !== null;
+          livesPillEl.hidden = !showLives;
+          if (showLives) {
+            const filled = "♥".repeat(Math.max(0, snapshot.lives || 0));
+            const empty = "♡".repeat(Math.max(0, snapshot.maxLives - (snapshot.lives || 0)));
+            livesPillEl.textContent = filled + empty;
+          }
         }
         if (scorePillEl) {
           scorePillEl.textContent = `Score: ${snapshot.score}`;
@@ -180,7 +215,7 @@
       onLevelComplete(snapshot) {
         showCompletionModal(snapshot);
       },
-      onTimeUp(snapshot) {
+      onDefeat(snapshot) {
         showCompletionModal(snapshot);
       },
       onFeedback(feedback) {
@@ -219,11 +254,14 @@
       replayLevelBtn.addEventListener("click", () => {
         const snapshot = game.getGameSnapshot();
         hideCompletionModal();
-        if (!snapshot.isTimeUp && !snapshot.hasNextLevel) {
-          game.startLevel(1, { resetTotalScore: true });
-        } else {
-          game.startLevel(snapshot.levelId);
-        }
+        game.startLevel(snapshot.levelId);
+      });
+    }
+
+    if (homeLevelBtn) {
+      homeLevelBtn.addEventListener("click", () => {
+        hideCompletionModal();
+        game.startLevel(1, { resetTotalScore: true });
       });
     }
 

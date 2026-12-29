@@ -125,6 +125,19 @@ body {
   border-color: rgba(125, 249, 255, 0.45);
 }
 
+.hud-lives {
+  pointer-events: auto;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  color: #fb7185;
+  letter-spacing: 0.1em;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 12, 24, 0.28);
+}
+
 .hud-score {
   color: #ffd166;
 }
@@ -168,7 +181,8 @@ body {
   transition: width 0.2s ease;
 }
 
-.completion-badge.is-timeout {
+.completion-badge.is-timeout,
+.completion-badge.is-defeat {
   background: rgba(239, 68, 68, 0.22);
   border-color: rgba(239, 68, 68, 0.6);
   color: #fee2e2;

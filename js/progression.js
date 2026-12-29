@@ -29,6 +29,10 @@
       this.timeRemaining = null;
       this.elapsedSeconds = 0;
       this.isTimeUp = false;
+      this.maxLives = null;
+      this.lives = null;
+      this.isDefeated = false;
+      this.defeatReason = null;
     }
 
     getLevelConfig(levelId = this.currentLevelId) {
@@ -106,6 +110,34 @@
       };
     }
 
+    recordObstacleHit() {
+      this.streak = 0;
+      if (this.lives === null || this.isLevelComplete || this.isDefeated) {
+        return { lives: this.lives, defeated: this.isDefeated };
+      }
+      this.lives = Math.max(0, this.lives - 1);
+      if (this.lives <= 0) {
+        this.isDefeated = true;
+        this.defeatReason = "out_of_lives";
+      }
+      return {
+        lives: this.lives,
+        maxLives: this.maxLives,
+        defeated: this.isDefeated,
+        defeatReason: this.defeatReason,
+      };
+    }
+
+    triggerDefeat(reason) {
+      if (this.isLevelComplete || this.isDefeated) return false;
+      this.isDefeated = true;
+      this.defeatReason = reason;
+      if (reason === "time_up") {
+        this.isTimeUp = true;
+      }
+      return true;
+    }
+
     startLevel(levelId, options = {}) {
       if (!this.isLevelUnlocked(levelId)) {
         return false;
@@ -120,6 +152,10 @@
       this.timeRemaining = this.timeLimitSeconds;
       this.elapsedSeconds = 0;
       this.isTimeUp = false;
+      this.maxLives = level.hasObstacles ? 3 : null;
+      this.lives = this.maxLives;
+      this.isDefeated = false;
+      this.defeatReason = null;
 
       if (options.resetTotalScore) {
         this.score = 0;
@@ -132,7 +168,7 @@
     }
 
     updateTimer(dt) {
-      if (this.isLevelComplete || this.isTimeUp) {
+      if (this.isLevelComplete || this.isDefeated || this.isTimeUp) {
         return { active: false, expired: false };
       }
 
@@ -151,6 +187,8 @@
       this.timeRemaining = Math.max(0, this.timeRemaining - dt);
       if (this.timeRemaining <= 0) {
         this.isTimeUp = true;
+        this.isDefeated = true;
+        this.defeatReason = "time_up";
         return {
           active: true,
           expired: true,
@@ -194,6 +232,10 @@
         timeRemaining: this.timeRemaining,
         elapsedSeconds: this.elapsedSeconds,
         isTimeUp: this.isTimeUp,
+        lives: this.lives,
+        maxLives: this.maxLives,
+        isDefeated: this.isDefeated,
+        defeatReason: this.defeatReason,
         unlockedLevelId: this.unlockedLevelId,
         hasNextLevel: this.hasNextLevel(),
         isNextLevelUnlocked: this.isLevelUnlocked(this.currentLevelId + 1),
