@@ -163,6 +163,7 @@
       sectionBonus: 150,
       incorrectPenalty: 15,
       levelClearBonus: 300,
+      timeBonusPerSecond: 10,
     },
     levels: [
       {
@@ -170,6 +171,7 @@
         name: "Calm Lagoon",
         subtitle: "Restore all 5 damaged reef sections to unlock Level 2.",
         hasCurrents: false,
+        timeLimitSeconds: null,
         coralCounts: {
           brain: 5,
           staghorn: 6,
@@ -184,6 +186,7 @@
         name: "Ocean Current Challenge",
         subtitle: "Swim against shifting ocean currents to restore the outer reef!",
         hasCurrents: true,
+        timeLimitSeconds: null,
         current: {
           baseSpeed: 105,
           surgeAmplitude: 55,
@@ -248,6 +251,109 @@
             slots: [
               { id: "l2-dropoff-1", offsetX: -24, offsetY: 0 },
               { id: "l2-dropoff-2", offsetX: 24, offsetY: 2 },
+            ],
+          },
+        ],
+      },
+      {
+        id: 3,
+        name: "Grand Barrier Rescue",
+        subtitle: "Restore all 7 large-reef sections before the countdown ends!",
+        hasCurrents: true,
+        timeLimitSeconds: 90,
+        current: {
+          baseSpeed: 120,
+          surgeAmplitude: 60,
+          cyclePeriod: 6.5,
+          verticalAmplitude: 28,
+        },
+        coralCounts: {
+          brain: 5,
+          staghorn: 5,
+          mushroom: 5,
+          seaFan: 4,
+          table: 4,
+        },
+        sections: [
+          {
+            id: "l3-shallows",
+            name: "North Shallows",
+            xRatio: 0.11,
+            yOffset: 10,
+            requiredSpecies: "brain",
+            slots: [
+              { id: "l3-shallows-1", offsetX: -26, offsetY: 0 },
+              { id: "l3-shallows-2", offsetX: 26, offsetY: 2 },
+            ],
+          },
+          {
+            id: "l3-garden",
+            name: "Kelp Garden",
+            xRatio: 0.24,
+            yOffset: 42,
+            requiredSpecies: "staghorn",
+            slots: [
+              { id: "l3-garden-1", offsetX: -32, offsetY: 1 },
+              { id: "l3-garden-2", offsetX: 0, offsetY: -2 },
+              { id: "l3-garden-3", offsetX: 32, offsetY: 2 },
+            ],
+          },
+          {
+            id: "l3-cove",
+            name: "Coral Cove",
+            xRatio: 0.37,
+            yOffset: 10,
+            requiredSpecies: "mushroom",
+            slots: [
+              { id: "l3-cove-1", offsetX: -26, offsetY: 1 },
+              { id: "l3-cove-2", offsetX: 26, offsetY: -1 },
+            ],
+          },
+          {
+            id: "l3-heart",
+            name: "Reef Heart",
+            xRatio: 0.5,
+            yOffset: 42,
+            requiredSpecies: "seaFan",
+            slots: [
+              { id: "l3-heart-1", offsetX: -32, offsetY: 0 },
+              { id: "l3-heart-2", offsetX: 0, offsetY: 3 },
+              { id: "l3-heart-3", offsetX: 32, offsetY: 0 },
+            ],
+          },
+          {
+            id: "l3-plateau",
+            name: "Sunlit Plateau",
+            xRatio: 0.63,
+            yOffset: 10,
+            requiredSpecies: "table",
+            slots: [
+              { id: "l3-plateau-1", offsetX: -32, offsetY: 0 },
+              { id: "l3-plateau-2", offsetX: 0, offsetY: -2 },
+              { id: "l3-plateau-3", offsetX: 32, offsetY: 1 },
+            ],
+          },
+          {
+            id: "l3-trench",
+            name: "Blue Trench",
+            xRatio: 0.76,
+            yOffset: 42,
+            requiredSpecies: "brain",
+            slots: [
+              { id: "l3-trench-1", offsetX: -26, offsetY: 2 },
+              { id: "l3-trench-2", offsetX: 26, offsetY: 0 },
+            ],
+          },
+          {
+            id: "l3-spire",
+            name: "Deep Spire",
+            xRatio: 0.89,
+            yOffset: 10,
+            requiredSpecies: "mushroom",
+            slots: [
+              { id: "l3-spire-1", offsetX: -32, offsetY: 1 },
+              { id: "l3-spire-2", offsetX: 0, offsetY: -2 },
+              { id: "l3-spire-3", offsetX: 32, offsetY: 2 },
             ],
           },
         ],

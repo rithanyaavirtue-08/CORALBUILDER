@@ -38,6 +38,19 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Completion Screen & Level 2 Unlock** (`index.html`, `css/style.css`, `js/main.js`): Displays a completion summary modal once all required reef sections are restored, unlocking **Level 2: Ocean Current Challenge**.
 - **Ocean Current Challenges** (`js/oceanCurrent.js`, `js/diver.js`, `js/config.js`): Level 2 introduces shifting underwater current streamlines and physical current drift that pushes the diver across 12 outer-reef placement slots.
 
+### Phase 7 — Species Matching
+- **Strict Species Validation** (`js/damagedReef.js`, `js/placement.js`): Only accepts the required coral species for each damaged reef section; mismatched drops or clicks are rejected without consuming coral inventory.
+- **Green & Red Feedback** (`js/damagedReef.js`, `js/placement.js`, `index.html`, `css/style.css`): Correct placements show emerald-green slot ripples, green sparkle bursts, green floating pills, and a green HUD banner; incorrect placements trigger crimson-red slot shake/cross indicators, red burst particles, red floating pills, and a red HUD banner.
+
+### Phase 8 — Level 2 Ocean Current Challenges, Score & Completion Screen
+- **Restoration Progress & Score** (`js/progression.js`, `index.html`): Tracks live restoration percentage (`Reef: X / N (%)`), score (`+100` per match, streak bonuses, section bonuses, level clear bonus, `-15` mismatch penalty), accuracy, and best streak.
+- **Completion Screen & Level 2 Unlock** (`index.html`, `css/style.css`, `js/main.js`): Displays a completion summary modal once all required reef sections are restored, unlocking **Level 2: Ocean Current Challenge**.
+- **Ocean Current Challenges** (`js/oceanCurrent.js`, `js/diver.js`, `js/config.js`): Level 2 introduces shifting underwater current streamlines and physical current drift that pushes the diver across 12 outer-reef placement slots.
+
+### Phase 9 — Large Reef Design, Additional Coral Requirements & Countdown Timer
+- **Level 3 — Grand Barrier Rescue** (`js/config.js`, `js/damagedReef.js`): Expands into a large two-tier reef with **7 damaged sections** (`18` placement slots) requiring higher quantities across all 5 coral species, combined with stronger shifting ocean currents.
+- **Countdown Timer & Level Switcher** (`js/progression.js`, `js/game.js`, `js/main.js`, `index.html`, `css/style.css`): Adds a `90s` rescue countdown timer (`#timer-pill`) with warning/urgent colors, time-remaining score bonus, Time's Up retry modal, and an `L1`/`L2`/`L3` level bar so Level 1 always remains playable.
+
 ## Project Structure
 
 ```text

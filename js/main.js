@@ -12,7 +12,9 @@
     const scorePillEl = document.getElementById("score-pill");
     const levelPillEl = document.getElementById("level-pill");
     const currentPillEl = document.getElementById("current-pill");
+    const timerPillEl = document.getElementById("timer-pill");
     const feedbackBannerEl = document.getElementById("feedback-banner");
+    const levelButtons = Array.from(document.querySelectorAll("#level-nav .level-btn"));
 
     const completionModalEl = document.getElementById("completion-modal");
     const completionBadgeEl = document.getElementById("completion-badge");
@@ -32,6 +34,25 @@
       return;
     }
 
+    function formatTimer(seconds) {
+      const total = Math.max(0, Math.ceil(seconds || 0));
+      const mins = Math.floor(total / 60);
+      const secs = total % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function updateLevelNav(snapshot) {
+      for (const btn of levelButtons) {
+        const levelId = Number(btn.dataset.levelId);
+        const unlocked = levelId <= snapshot.unlockedLevelId;
+        const active = levelId === snapshot.levelId;
+        btn.disabled = !unlocked;
+        btn.classList.toggle("is-locked", !unlocked);
+        btn.classList.toggle("is-active", active);
+        btn.textContent = unlocked ? `L${levelId}` : `L${levelId} 🔒`;
+      }
+    }
+
     function hideCompletionModal() {
       if (completionModalEl) {
         completionModalEl.hidden = true;
@@ -41,19 +62,37 @@
     function showCompletionModal(snapshot) {
       if (!completionModalEl) return;
 
-      const isFinalVictory = !snapshot.hasNextLevel;
+      const isTimeout = Boolean(snapshot.isTimeUp);
+      const isFinalVictory = !isTimeout && !snapshot.hasNextLevel;
+      const nextLevelId = snapshot.levelId + 1;
+
       if (completionBadgeEl) {
-        completionBadgeEl.textContent = isFinalVictory
+        completionBadgeEl.classList.toggle("is-timeout", isTimeout);
+        completionBadgeEl.textContent = isTimeout
+          ? "Time's Up!"
+          : isFinalVictory
           ? "Reef Mastered!"
-          : "Level 2 Unlocked!";
+          : `Level ${nextLevelId} Unlocked!`;
       }
       if (completionTitleEl) {
-        completionTitleEl.textContent = `Level ${snapshot.levelId} Complete!`;
+        completionTitleEl.textContent = isTimeout
+          ? `Level ${snapshot.levelId} Timed Out`
+          : `Level ${snapshot.levelId} Complete!`;
       }
       if (completionSubtitleEl) {
-        completionSubtitleEl.textContent = isFinalVictory
-          ? "You conquered the Ocean Current Challenge and restored every coral reef section!"
-          : "All damaged sections in Calm Lagoon are restored. Swim into Level 2: Ocean Current Challenge!";
+        if (isTimeout) {
+          completionSubtitleEl.textContent =
+            "The ocean rescue timer ran out before all reef sections were restored. Try again or return to Level 1!";
+        } else if (isFinalVictory) {
+          completionSubtitleEl.textContent =
+            "You restored the Grand Barrier Reef in time and mastered every ocean challenge!";
+        } else if (nextLevelId === 2) {
+          completionSubtitleEl.textContent =
+            "All Calm Lagoon sections restored. Swim into Level 2: Ocean Current Challenge!";
+        } else {
+          completionSubtitleEl.textContent =
+            "Ocean Current Challenge complete! Level 3: Grand Barrier Rescue (Large Reef + Countdown) is unlocked!";
+        }
       }
       if (statRestorationEl) {
         statRestorationEl.textContent = `${snapshot.percent}% (${snapshot.restored}/${snapshot.total})`;
@@ -68,12 +107,14 @@
         statAccuracyEl.textContent = `${snapshot.accuracy}%`;
       }
       if (nextLevelBtn) {
-        nextLevelBtn.hidden = !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
+        nextLevelBtn.hidden =
+          isTimeout || !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
+        nextLevelBtn.textContent = `Unlock & Start Level ${nextLevelId}`;
       }
       if (replayLevelBtn) {
         replayLevelBtn.textContent = isFinalVictory
           ? "Play Again (Level 1)"
-          : "Replay Level";
+          : `Retry Level ${snapshot.levelId}`;
       }
 
       completionModalEl.hidden = false;
@@ -93,6 +134,7 @@
         }
       },
       onStateChange(snapshot) {
+        updateLevelNav(snapshot);
         if (levelPillEl) {
           levelPillEl.textContent = `Lv ${snapshot.levelId} · ${snapshot.levelName}`;
         }
@@ -107,6 +149,14 @@
           reefProgressEl.classList.toggle("is-complete", isComplete);
         }
       },
+      onTimerChange(timeRemaining, hasTimer) {
+        if (!timerPillEl) return;
+        timerPillEl.hidden = !hasTimer;
+        if (!hasTimer) return;
+        timerPillEl.textContent = `Time: ${formatTimer(timeRemaining)}`;
+        timerPillEl.classList.toggle("is-warning", timeRemaining <= 25 && timeRemaining > 10);
+        timerPillEl.classList.toggle("is-urgent", timeRemaining <= 10);
+      },
       onCurrentChange(force, isEnabled) {
         if (!currentPillEl) return;
         currentPillEl.hidden = !isEnabled;
@@ -115,6 +165,9 @@
         }
       },
       onLevelComplete(snapshot) {
+        showCompletionModal(snapshot);
+      },
+      onTimeUp(snapshot) {
         showCompletionModal(snapshot);
       },
       onFeedback(feedback) {
@@ -134,6 +187,14 @@
       },
     });
 
+    for (const btn of levelButtons) {
+      btn.addEventListener("click", () => {
+        const targetId = Number(btn.dataset.levelId);
+        hideCompletionModal();
+        game.startLevel(targetId);
+      });
+    }
+
     if (nextLevelBtn) {
       nextLevelBtn.addEventListener("click", () => {
         hideCompletionModal();
@@ -145,7 +206,7 @@
       replayLevelBtn.addEventListener("click", () => {
         const snapshot = game.getGameSnapshot();
         hideCompletionModal();
-        if (!snapshot.hasNextLevel) {
+        if (!snapshot.isTimeUp && !snapshot.hasNextLevel) {
           game.startLevel(1, { resetTotalScore: true });
         } else {
           game.startLevel(snapshot.levelId);

@@ -60,6 +60,50 @@ body {
   pointer-events: none;
 }
 
+.level-nav {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--hud-bg);
+  border: 1px solid var(--hud-border);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 8px 24px rgba(0, 12, 24, 0.28);
+}
+
+.level-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.level-btn:hover:not(:disabled) {
+  background: rgba(92, 225, 230, 0.18);
+  color: var(--text-primary);
+}
+
+.level-btn.is-active {
+  background: rgba(92, 225, 230, 0.24);
+  border-color: rgba(92, 225, 230, 0.55);
+  color: var(--text-primary);
+}
+
+.level-btn.is-locked,
+.level-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
 .hud-level,
 .hud-current {
   pointer-events: auto;
@@ -83,6 +127,24 @@ body {
 
 .hud-score {
   color: #ffd166;
+}
+
+.hud-timer {
+  color: #9bf6ff;
+}
+
+.hud-timer.is-warning {
+  color: #ffd166;
+}
+
+.hud-timer.is-urgent {
+  color: #fca5a5;
+}
+
+.completion-badge.is-timeout {
+  background: rgba(239, 68, 68, 0.22);
+  border-color: rgba(239, 68, 68, 0.6);
+  color: #fee2e2;
 }
 
 .brand-badge,

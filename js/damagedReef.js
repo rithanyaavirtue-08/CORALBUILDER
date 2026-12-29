@@ -45,6 +45,7 @@
           id: def.id,
           name: def.name,
           xRatio: def.xRatio,
+          yOffset: typeof def.yOffset === "number" ? def.yOffset : 28,
           requiredSpecies: def.requiredSpecies,
           species,
           x: 0,
@@ -71,7 +72,7 @@
       for (const section of this.sections) {
         const rawX = section.xRatio * this.width;
         section.x = clamp(rawX, marginX, Math.max(marginX, this.width - marginX));
-        section.y = this.getFloorYAt(section.x) + 28;
+        section.y = this.getFloorYAt(section.x) + section.yOffset;
 
         for (const slot of section.slots) {
           slot.x = section.x + slot.offsetX;
@@ -224,7 +225,8 @@
       const activeSpeciesId = state.activeSpeciesId || selectedSpeciesId;
 
       ctx.save();
-      for (const section of this.sections) {
+      const orderedSections = [...this.sections].sort((a, b) => a.y - b.y);
+      for (const section of orderedSections) {
         const isMatchingSelection =
           activeSpeciesId !== null &&
           section.requiredSpecies === activeSpeciesId;
@@ -250,27 +252,28 @@
     _drawBleachedBase(ctx, section, isDamaged) {
       const { x, y } = section;
       const colors = Config.damagedReef.bleachedColors;
+      const halfW = section.slots.length >= 3 ? 60 : 50;
 
       ctx.save();
 
       // Soft seabed shadow under bleached reef rubble
       ctx.fillStyle = "rgba(42, 32, 24, 0.24)";
       ctx.beginPath();
-      ctx.ellipse(x, y + 9, 54, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(x, y + 9, halfW + 4, 13, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Bleached pale rubble mound
-      const grad = ctx.createLinearGradient(x - 48, y - 16, x + 48, y + 10);
+      const grad = ctx.createLinearGradient(x - halfW, y - 16, x + halfW, y + 10);
       grad.addColorStop(0, isDamaged ? colors.highlight : "#708a7e");
       grad.addColorStop(0.55, isDamaged ? colors.base : "#526f65");
       grad.addColorStop(1, isDamaged ? colors.shadow : "#3b544c");
 
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.moveTo(x - 50, y + 7);
-      ctx.quadraticCurveTo(x - 36, y - 14, x - 10, y - 13);
-      ctx.quadraticCurveTo(x + 12, y - 16, x + 36, y - 9);
-      ctx.quadraticCurveTo(x + 50, y - 2, x + 50, y + 7);
+      ctx.moveTo(x - halfW, y + 7);
+      ctx.quadraticCurveTo(x - halfW * 0.72, y - 14, x - halfW * 0.2, y - 13);
+      ctx.quadraticCurveTo(x + halfW * 0.24, y - 16, x + halfW * 0.72, y - 9);
+      ctx.quadraticCurveTo(x + halfW, y - 2, x + halfW, y + 7);
       ctx.closePath();
       ctx.fill();
 

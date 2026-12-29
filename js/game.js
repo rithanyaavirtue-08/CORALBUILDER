@@ -26,6 +26,8 @@
       this.onStateChange = options.onStateChange || null;
       this.onLevelComplete = options.onLevelComplete || null;
       this.onCurrentChange = options.onCurrentChange || null;
+      this.onTimerChange = options.onTimerChange || null;
+      this.onTimeUp = options.onTimeUp || null;
 
       this.width = 0;
       this.height = 0;
@@ -39,6 +41,7 @@
       this._fpsTimer = 0;
       this._fpsFrames = 0;
       this._lastCurrentLabel = "";
+      this._lastTimerSecond = null;
 
       this.resize();
       this.background = new UnderwaterBackground(this.width, this.height);
@@ -78,7 +81,10 @@
         canvas: this.canvas,
         damagedReef: this.damagedReef,
         coralSelection: this.coralSelection,
-        isPausedFn: () => this.isPaused || this.progression.isLevelComplete,
+        isPausedFn: () =>
+          this.isPaused ||
+          this.progression.isLevelComplete ||
+          this.progression.isTimeUp,
         onSpawnBubble: (x, y, bubbleOptions) => {
           this.bubbles.spawnBubble(x, y, bubbleOptions);
         },
@@ -155,8 +161,18 @@
       this.diver.clampToBounds(this._getWorldBounds());
 
       this._lastCurrentLabel = "";
+      this._lastTimerSecond =
+        this.progression.timeRemaining !== null
+          ? Math.ceil(this.progression.timeRemaining)
+          : null;
       if (this.onCurrentChange) {
         this.onCurrentChange(this.oceanCurrent.getForce(), levelConfig.hasCurrents);
+      }
+      if (this.onTimerChange) {
+        this.onTimerChange(
+          this.progression.timeRemaining,
+          this.progression.timeLimitSeconds !== null
+        );
       }
       this._emitStateChange();
       return true;
@@ -294,6 +310,23 @@
         this._lastCurrentLabel = currentForce.directionLabel;
         if (this.onCurrentChange) {
           this.onCurrentChange(currentForce, true);
+        }
+      }
+
+      const timerTick = this.progression.updateTimer(dt);
+      if (timerTick.active) {
+        const displaySecond = Math.ceil(timerTick.timeRemaining);
+        if (displaySecond !== this._lastTimerSecond) {
+          this._lastTimerSecond = displaySecond;
+          if (this.onTimerChange) {
+            this.onTimerChange(timerTick.timeRemaining, true);
+          }
+        }
+        if (timerTick.expired) {
+          this._emitStateChange();
+          if (this.onTimeUp) {
+            this.onTimeUp(this.getGameSnapshot());
+          }
         }
       }
 

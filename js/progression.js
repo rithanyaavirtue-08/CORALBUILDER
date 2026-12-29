@@ -13,6 +13,7 @@
         sectionBonus: 150,
         incorrectPenalty: 15,
         levelClearBonus: 300,
+        timeBonusPerSecond: 10,
       };
 
       this.currentLevelId = 1;
@@ -24,6 +25,9 @@
       this.correctPlacements = 0;
       this.incorrectPlacements = 0;
       this.isLevelComplete = false;
+      this.timeLimitSeconds = null;
+      this.timeRemaining = null;
+      this.isTimeUp = false;
     }
 
     getLevelConfig(levelId = this.currentLevelId) {
@@ -61,6 +65,9 @@
       }
       if (details.isLevelComplete) {
         points += this.scoring.levelClearBonus;
+        if (this.timeRemaining !== null && this.timeRemaining > 0) {
+          points += Math.round(this.timeRemaining) * (this.scoring.timeBonusPerSecond || 10);
+        }
         this.isLevelComplete = true;
         if (this.hasNextLevel()) {
           this.unlockedLevelId = Math.max(
@@ -102,10 +109,15 @@
       if (!this.isLevelUnlocked(levelId)) {
         return false;
       }
+      const level = this.getLevelConfig(levelId);
       this.currentLevelId = levelId;
       this.levelScore = 0;
       this.streak = 0;
       this.isLevelComplete = false;
+      this.timeLimitSeconds =
+        typeof level.timeLimitSeconds === "number" ? level.timeLimitSeconds : null;
+      this.timeRemaining = this.timeLimitSeconds;
+      this.isTimeUp = false;
 
       if (options.resetTotalScore) {
         this.score = 0;
@@ -115,6 +127,24 @@
       }
 
       return true;
+    }
+
+    updateTimer(dt) {
+      if (
+        this.timeLimitSeconds === null ||
+        this.isLevelComplete ||
+        this.isTimeUp
+      ) {
+        return { active: false, expired: false };
+      }
+
+      this.timeRemaining = Math.max(0, this.timeRemaining - dt);
+      if (this.timeRemaining <= 0) {
+        this.isTimeUp = true;
+        return { active: true, expired: true, timeRemaining: 0 };
+      }
+
+      return { active: true, expired: false, timeRemaining: this.timeRemaining };
     }
 
     getAccuracy() {
@@ -134,6 +164,10 @@
         levelId: this.currentLevelId,
         levelName: level.name,
         hasCurrents: Boolean(level.hasCurrents),
+        hasTimer: this.timeLimitSeconds !== null,
+        timeLimitSeconds: this.timeLimitSeconds,
+        timeRemaining: this.timeRemaining,
+        isTimeUp: this.isTimeUp,
         unlockedLevelId: this.unlockedLevelId,
         hasNextLevel: this.hasNextLevel(),
         isNextLevelUnlocked: this.isLevelUnlocked(this.currentLevelId + 1),
