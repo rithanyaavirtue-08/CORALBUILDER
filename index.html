@@ -40,6 +40,9 @@
           </div>
         </div>
         <span id="fps-counter" class="hud-pill" title="Frames per second">60 FPS</span>
+        <button id="sound-toggle-btn" class="hud-btn" type="button" aria-pressed="true" title="Toggle all sound">
+          Sound: On
+        </button>
         <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
           Pause
         </button>
@@ -102,6 +105,10 @@
             <button id="sound-back-btn" class="hud-btn" type="button">Back</button>
           </div>
           <div class="sound-settings-list">
+            <div class="sound-row">
+              <span>Background Music</span>
+              <button id="music-toggle-btn" class="hud-btn" type="button" aria-pressed="true">Music: On</button>
+            </div>
             <div class="sound-row">
               <span>Sound Effects (SFX)</span>
               <button id="sfx-toggle-btn" class="hud-btn" type="button" aria-pressed="true">SFX: On</button>
@@ -174,7 +181,7 @@
 
     <footer class="hud-bottom">
       <div class="status-pill">
-        <span id="phase-status">Phase 18 &middot; Main Menu &amp; Level Progression</span>
+        <span id="phase-status">Phase 19 &middot; Sound &amp; Reef Animation</span>
         <span class="divider">&bull;</span>
         <span class="hint">Drag or Click to Plant</span>
         <span class="divider">&bull;</span>
@@ -189,6 +196,7 @@
   <script defer src="js/background.js"></script>
   <script defer src="js/oceanCurrent.js"></script>
   <script defer src="js/seabed.js"></script>
+  <script defer src="js/reefLife.js"></script>
   <script defer src="js/damagedReef.js"></script>
   <script defer src="js/obstacles.js"></script>
   <script defer src="js/bubbles.js"></script>

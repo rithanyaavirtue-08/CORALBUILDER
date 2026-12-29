@@ -92,6 +92,7 @@
           isMixedSpecies: uniqueSpecies.size > 1,
           x: 0,
           y: 0,
+          restoreAnim: null,
           slots,
         };
       });
@@ -157,6 +158,12 @@
         this._updatePositions();
       }
       for (const section of this.sections) {
+        if (section.restoreAnim) {
+          section.restoreAnim.age += dt;
+          if (section.restoreAnim.age >= section.restoreAnim.duration) {
+            section.restoreAnim = null;
+          }
+        }
         for (const slot of section.slots) {
           if (slot.plantedCoral) {
             slot.plantedCoral.age += dt;
@@ -292,6 +299,9 @@
         const sectionRestored = section.slots.every(
           (item) => item.plantedCoral !== null
         );
+        if (sectionRestored) {
+          section.restoreAnim = { age: 0, duration: 1.15 };
+        }
         return { ok: true, slot, section, sectionRestored };
       }
 
@@ -332,6 +342,7 @@
         );
         this._drawPlantedCorals(ctx, section);
         this._drawSlotFeedbackRings(ctx, section);
+        this._drawSectionRestoreWave(ctx, section);
         this._drawRequirementLabel(ctx, section, isMatchingSelection);
       }
       ctx.restore();
@@ -567,6 +578,33 @@
         }
         ctx.restore();
       }
+    }
+
+    _drawSectionRestoreWave(ctx, section) {
+      if (!section.restoreAnim) return;
+
+      const progress = clamp(
+        section.restoreAnim.age / section.restoreAnim.duration,
+        0,
+        1
+      );
+      const alpha = 1 - progress;
+      const rx = 44 + progress * 56;
+      const ry = 16 + progress * 22;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = "#4ade80";
+      ctx.lineWidth = 3 * (1 - progress * 0.5);
+      ctx.beginPath();
+      ctx.ellipse(section.x, section.y, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(92, 225, 230, 0.18)";
+      ctx.beginPath();
+      ctx.ellipse(section.x, section.y, rx * 0.85, ry * 0.85, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     _drawGhostMarker(ctx, species, alpha) {

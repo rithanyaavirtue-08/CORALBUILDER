@@ -406,6 +406,9 @@
     }
 
     _spawnRestorationEffect(x, y, species) {
+      if (this.particles.length > 100) {
+        this.particles.splice(0, this.particles.length - 100);
+      }
       for (let i = 0; i < 14; i++) {
         const angle = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
         const speed = 28 + Math.random() * 46;

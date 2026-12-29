@@ -14,11 +14,13 @@
   const OceanCurrentSystem = CoralBuilder.OceanCurrentSystem;
   const ObstacleSystem = CoralBuilder.ObstacleSystem;
   const ProgressionManager = CoralBuilder.ProgressionManager;
+  const ReefLife = CoralBuilder.ReefLife || null;
 
   class Game {
     constructor(canvas, options = {}) {
       this.canvas = canvas;
       this.ctx = canvas.getContext("2d");
+      this.soundManager = options.soundManager || null;
       this.onFpsUpdate = options.onFpsUpdate || null;
       this.onPauseChange = options.onPauseChange || null;
       this.onCoralSelect = options.onCoralSelect || null;
@@ -49,6 +51,9 @@
       this.resize();
       this.background = new UnderwaterBackground(this.width, this.height);
       this.seabed = new SeabedEnvironment(this.width, this.height);
+      this.reefLife = ReefLife
+        ? new ReefLife(this.width, this.height, () => this.seabed.getSeabedTopY())
+        : null;
       this.oceanCurrent = new OceanCurrentSystem(this.width, this.height);
       this.obstacles = new ObstacleSystem(
         this.width,
@@ -70,6 +75,9 @@
       this.diver = new Diver(this.width * 0.5, this.height * 0.48, {
         onSpawnBubble: (x, y, bubbleOptions) => {
           this.bubbles.spawnBubble(x, y, bubbleOptions);
+          if (this.soundManager && !this.isMenuOpen && !this.isPaused) {
+            this.soundManager.playBubble();
+          }
         },
       });
       this.coralSelection = new CoralSelection({
@@ -123,6 +131,18 @@
           sectionRestored: outcome.sectionRestored,
           isLevelComplete,
         });
+        if (this.reefLife && outcome.progress.total > 0) {
+          this.reefLife.setRestoredRatio(
+            outcome.progress.restored / outcome.progress.total
+          );
+        }
+        if (this.soundManager) {
+          if (outcome.sectionRestored && !isLevelComplete) {
+            this.soundManager.playSectionRestored();
+          } else if (!isLevelComplete) {
+            this.soundManager.playSuccess();
+          }
+        }
 
         if (!isLevelComplete && this._hasMissingRequiredCorals()) {
           this.progression.triggerDefeat("out_of_corals");
@@ -210,6 +230,9 @@
         }
       );
       this.placement.reset();
+      if (this.reefLife) {
+        this.reefLife.setRestoredRatio(0);
+      }
       this.input.clear();
       this.setPaused(false);
 
@@ -256,6 +279,13 @@
       }
       if (this.seabed) {
         this.seabed.resize(this.width, this.height);
+      }
+      if (this.reefLife && this.seabed) {
+        this.reefLife.resize(
+          this.width,
+          this.height,
+          () => this.seabed.getSeabedTopY()
+        );
       }
       if (this.obstacles && this.seabed) {
         this.obstacles.resize(
@@ -372,6 +402,9 @@
       this.background.update(dt);
       this.oceanCurrent.update(dt);
       this.seabed.update(dt);
+      if (this.reefLife) {
+        this.reefLife.update(dt, this.oceanCurrent.getForce());
+      }
 
       if (this.isMenuOpen) {
         this.bubbles.update(dt);
@@ -466,6 +499,11 @@
 
       // 3. Sculpted seabed, rocks, sea plants, and colorful reef corals
       this.seabed.render(ctx);
+
+      // 3b. Swimming reef fish and shimmering water particles
+      if (this.reefLife) {
+        this.reefLife.render(ctx);
+      }
 
       // 4. Damaged reef sections, empty placement areas, & newly planted corals
       this.damagedReef.render(ctx, this.placement.getRenderState());

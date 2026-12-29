@@ -90,13 +90,27 @@
         }
       }
 
-      const { sfxToggleBtn, ambientToggleBtn, volumeSlider, testSoundBtn } =
-        this.soundControls;
+      const {
+        sfxToggleBtn,
+        musicToggleBtn,
+        ambientToggleBtn,
+        volumeSlider,
+        testSoundBtn,
+      } = this.soundControls;
 
       if (sfxToggleBtn) {
         sfxToggleBtn.addEventListener("click", () => {
           if (!this.soundManager) return;
           this.soundManager.toggleSfx();
+          this.syncSoundControls();
+          this._playClick();
+        });
+      }
+
+      if (musicToggleBtn) {
+        musicToggleBtn.addEventListener("click", () => {
+          if (!this.soundManager) return;
+          this.soundManager.toggleMusic();
           this.syncSoundControls();
           this._playClick();
         });
@@ -241,13 +255,29 @@
     syncSoundControls() {
       if (!this.soundManager) return;
       const settings = this.soundManager.getSettings();
-      const { sfxToggleBtn, ambientToggleBtn, volumeSlider, volumeValueEl } =
-        this.soundControls;
+      const {
+        sfxToggleBtn,
+        musicToggleBtn,
+        ambientToggleBtn,
+        volumeSlider,
+        volumeValueEl,
+      } = this.soundControls;
 
       if (sfxToggleBtn) {
         sfxToggleBtn.textContent = settings.sfxEnabled ? "SFX: On" : "SFX: Off";
         sfxToggleBtn.setAttribute("aria-pressed", String(settings.sfxEnabled));
         sfxToggleBtn.classList.toggle("is-off", !settings.sfxEnabled);
+      }
+
+      if (musicToggleBtn) {
+        musicToggleBtn.textContent = settings.musicEnabled
+          ? "Music: On"
+          : "Music: Off";
+        musicToggleBtn.setAttribute(
+          "aria-pressed",
+          String(settings.musicEnabled)
+        );
+        musicToggleBtn.classList.toggle("is-off", !settings.musicEnabled);
       }
 
       if (ambientToggleBtn) {

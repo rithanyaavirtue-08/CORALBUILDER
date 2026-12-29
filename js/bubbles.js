@@ -78,6 +78,7 @@
     }
 
     spawnBubble(x, y, options = {}) {
+      if (this.bubbles.length >= 90) return;
       this.bubbles.push({
         type: "stream",
         x: x + randomRange(-2, 2),
@@ -96,7 +97,9 @@
         this._streamAccumulators[i] += dt * Config.bubbles.streamRate;
         if (this._streamAccumulators[i] >= 1) {
           this._streamAccumulators[i] -= 1;
-          this.bubbles.push(this._createStreamBubble(this.emitters[i]));
+          if (this.bubbles.length < 90) {
+            this.bubbles.push(this._createStreamBubble(this.emitters[i]));
+          }
         }
       }
 

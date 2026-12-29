@@ -32,9 +32,20 @@
     const homeLevelBtn = document.getElementById("home-level-btn");
     const modalMenuBtn = document.getElementById("modal-menu-btn");
     const menuBtn = document.getElementById("menu-btn");
+    const soundToggleBtn = document.getElementById("sound-toggle-btn");
 
     const soundManager = new CoralBuilder.SoundManager();
     let mainMenu = null;
+
+    function syncHudSoundBtn() {
+      if (!soundToggleBtn) return;
+      const isOn = soundManager.isSoundOn();
+      soundToggleBtn.textContent = isOn ? "Sound: On" : "Sound: Off";
+      soundToggleBtn.setAttribute("aria-pressed", String(isOn));
+      soundToggleBtn.classList.toggle("is-off", !isOn);
+    }
+
+    syncHudSoundBtn();
 
     let feedbackTimeoutId = null;
 
@@ -156,6 +167,7 @@
 
     const game = new CoralBuilder.Game(canvas, {
       coralPanelEl,
+      soundManager,
       startInMenu: true,
       onFpsUpdate(fps) {
         if (fpsEl) {
@@ -234,9 +246,7 @@
         showCompletionModal(snapshot);
       },
       onFeedback(feedback) {
-        if (feedback.type === "correct") {
-          soundManager.playSuccess();
-        } else if (feedback.type === "incorrect") {
+        if (feedback.type === "incorrect") {
           soundManager.playError();
         }
         if (!feedbackBannerEl) return;
@@ -276,13 +286,14 @@
       },
       soundControls: {
         sfxToggleBtn: document.getElementById("sfx-toggle-btn"),
+        musicToggleBtn: document.getElementById("music-toggle-btn"),
         ambientToggleBtn: document.getElementById("ambient-toggle-btn"),
         volumeSlider: document.getElementById("volume-slider"),
         volumeValueEl: document.getElementById("volume-value"),
         testSoundBtn: document.getElementById("test-sound-btn"),
       },
       onPlay() {
-        soundManager.setAmbientEnabled(soundManager.ambientEnabled);
+        soundManager.startMusic();
         hideCompletionModal();
         game.setMenuOpen(false);
         const snap = game.getGameSnapshot();
@@ -291,7 +302,7 @@
         }
       },
       onSelectLevel(levelId) {
-        soundManager.setAmbientEnabled(soundManager.ambientEnabled);
+        soundManager.startMusic();
         hideCompletionModal();
         game.setMenuOpen(false);
         game.startLevel(levelId);
@@ -303,6 +314,15 @@
 
     const initialSnap = game.getGameSnapshot();
     mainMenu.setProgression(initialSnap.unlockedLevelId, initialSnap.levelId);
+
+    if (soundToggleBtn) {
+      soundToggleBtn.addEventListener("click", () => {
+        soundManager.toggleMute();
+        syncHudSoundBtn();
+        if (mainMenu) mainMenu.syncSoundControls();
+        soundManager.playClick();
+      });
+    }
 
     if (menuBtn) {
       menuBtn.addEventListener("click", () => {

@@ -98,6 +98,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Level Unlock Progression**: Enforces unlocking each level only after completing the previous level (`L1 -> L2 -> L3 -> L4`).
 - **Web Audio Sound Settings** (`js/sound.js`): Synthesizes bubble clicks, placement chimes, error tones, victory/defeat cues, and optional ambient ocean shimmer with **SFX**, **Ambient**, and **Volume** controls.
 
+### Phase 19 — Sound & Reef Animation
+- **Background Music, Bubble & Placement Sounds** (`js/sound.js`, `js/game.js`, `js/menu.js`): Adds soothing looping underwater background music, throttled bubble pop SFX on diver breathing, shimmering coral placement chimes, section-restored flourishes, and a one-click **Sound: On/Off** HUD toggle alongside the **Music** toggle in Sound Settings.
+- **Swimming Fish, Water Particles & Restoration Animation** (`js/reefLife.js`, `js/damagedReef.js`): Adds 10 colorful animated reef fish (clownfish, blue tang, butterflyfish, damselfish) that grow livelier as reef restoration increases, 36 drifting water particles, and expanding emerald-aqua restoration waves when reef sections heal.
+
 ## Project Structure
 
 ```text
@@ -111,6 +115,7 @@ CORALBUILDER/
     ├── background.js
     ├── oceanCurrent.js
     ├── seabed.js
+    ├── reefLife.js
     ├── damagedReef.js
     ├── obstacles.js
     ├── bubbles.js
