@@ -21,6 +21,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Five Coral Species** (`js/config.js`, `js/coralSelection.js`): Brain Coral (`1`), Staghorn Coral (`2`), Mushroom Coral (`3`), Sea Fan (`4`), and Table Coral (`5`).
 - **Selection Panel** (`index.html`, `css/style.css`): Interactive glassmorphic coral dock displaying custom coral icons, names, available counts, active selection state, and click + `1`–`5` keyboard selection.
 
+### Phase 5 — Damaged Reef
+- **Damaged Reef Sections** (`js/damagedReef.js`, `js/config.js`): Five bleached reef sections across the seabed (`West Ridge`, `Sunken Shelf`, `Center Atoll`, `Tidal Terrace`, `East Lagoon`), each containing dashed empty placement areas.
+- **Species Requirements Display**: Each damaged section displays a clear badge showing which coral species it requires (`Brain`, `Staghorn`, `Mushroom`, `Sea Fan`, `Table`) along with empty slot indicators, highlighting automatically when the matching coral is selected.
+
 ## Project Structure
 
 ```text
@@ -33,6 +37,7 @@ CORALBUILDER/
     ├── config.js
     ├── background.js
     ├── seabed.js
+    ├── damagedReef.js
     ├── bubbles.js
     ├── input.js
     ├── diver.js

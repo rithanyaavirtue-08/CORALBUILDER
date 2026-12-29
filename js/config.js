@@ -97,6 +97,66 @@
         accentColor: "#9bf6e8",
       },
     ],
+    damagedReef: {
+      bleachedColors: {
+        base: "#c8d0d6",
+        highlight: "#e5ecf0",
+        shadow: "#8b98a3",
+        crack: "#6c7a86",
+      },
+      sections: [
+        {
+          id: "damaged-west",
+          name: "West Ridge",
+          xRatio: 0.13,
+          requiredSpecies: "brain",
+          slots: [
+            { id: "west-1", offsetX: -24, offsetY: 0 },
+            { id: "west-2", offsetX: 24, offsetY: 4 },
+          ],
+        },
+        {
+          id: "damaged-shelf",
+          name: "Sunken Shelf",
+          xRatio: 0.315,
+          requiredSpecies: "staghorn",
+          slots: [
+            { id: "shelf-1", offsetX: -24, offsetY: 2 },
+            { id: "shelf-2", offsetX: 24, offsetY: -2 },
+          ],
+        },
+        {
+          id: "damaged-atoll",
+          name: "Center Atoll",
+          xRatio: 0.5,
+          requiredSpecies: "mushroom",
+          slots: [
+            { id: "atoll-1", offsetX: -24, offsetY: 0 },
+            { id: "atoll-2", offsetX: 24, offsetY: 3 },
+          ],
+        },
+        {
+          id: "damaged-terrace",
+          name: "Tidal Terrace",
+          xRatio: 0.685,
+          requiredSpecies: "seaFan",
+          slots: [
+            { id: "terrace-1", offsetX: -24, offsetY: -1 },
+            { id: "terrace-2", offsetX: 24, offsetY: 3 },
+          ],
+        },
+        {
+          id: "damaged-lagoon",
+          name: "East Lagoon",
+          xRatio: 0.87,
+          requiredSpecies: "table",
+          slots: [
+            { id: "lagoon-1", offsetX: -24, offsetY: 2 },
+            { id: "lagoon-2", offsetX: 24, offsetY: 0 },
+          ],
+        },
+      ],
+    },
     seabed: {
       heightRatio: 0.16,
       minHeight: 86,

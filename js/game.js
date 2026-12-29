@@ -9,6 +9,7 @@
   const InputManager = CoralBuilder.InputManager;
   const Diver = CoralBuilder.Diver;
   const CoralSelection = CoralBuilder.CoralSelection;
+  const DamagedReef = CoralBuilder.DamagedReef;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -33,6 +34,11 @@
       this.resize();
       this.background = new UnderwaterBackground(this.width, this.height);
       this.seabed = new SeabedEnvironment(this.width, this.height);
+      this.damagedReef = new DamagedReef(
+        this.width,
+        this.height,
+        (x) => this.seabed.getFloorYAt(x)
+      );
       this.bubbles = new BubbleSystem(
         this.width,
         this.height,
@@ -69,6 +75,13 @@
       }
       if (this.seabed) {
         this.seabed.resize(this.width, this.height);
+      }
+      if (this.damagedReef && this.seabed) {
+        this.damagedReef.resize(
+          this.width,
+          this.height,
+          (x) => this.seabed.getFloorYAt(x)
+        );
       }
       if (this.bubbles && this.seabed) {
         this.bubbles.resize(
@@ -160,6 +173,7 @@
     update(dt) {
       this.background.update(dt);
       this.seabed.update(dt);
+      this.damagedReef.update(dt);
       this.diver.update(
         dt,
         this.input.getMovementVector(),
@@ -167,7 +181,7 @@
       );
       this.bubbles.update(dt);
 
-      // Phase 4+ hook: update player-placed corals, fish, and ecosystem metrics here.
+      // Phase 6+ hook: handle coral planting in damaged reef slots & ecosystem scoring here.
     }
 
     render() {
@@ -180,7 +194,11 @@
       // 2. Sculpted seabed, rocks, sea plants, and colorful reef corals
       this.seabed.render(ctx);
 
-      // 3. Cute underwater diver character
+      // 3. Damaged reef sections with empty placement areas & required species labels
+      const selected = this.coralSelection.getSelected();
+      this.damagedReef.render(ctx, selected ? selected.id : null);
+
+      // 4. Cute underwater diver character
       this.diver.render(ctx);
 
       // 4. Ambient, vent-emitted, and diver regulator rising bubbles
