@@ -16,6 +16,7 @@
         <h1>CORAL BUILDER</h1>
       </div>
       <div class="hud-controls">
+        <span id="reef-progress" class="hud-pill hud-progress" title="Restored reef slots">Reef: 0 / 10</span>
         <span id="fps-counter" class="hud-pill" title="Frames per second">60 FPS</span>
         <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
           Pause
@@ -29,13 +30,13 @@
 
     <footer class="hud-bottom">
       <div class="status-pill">
-        <span>Phase 5 &middot; Damaged Reef</span>
+        <span>Phase 6 &middot; Coral Placement</span>
         <span class="divider">&bull;</span>
-        <span class="hint">Match <kbd>1</kbd>-<kbd>5</kbd> to Damaged Sections</span>
+        <span class="hint">Drag Coral or Click Slot to Plant</span>
+        <span class="divider">&bull;</span>
+        <span class="hint">Select <kbd>1</kbd>-<kbd>5</kbd></span>
         <span class="divider">&bull;</span>
         <span class="hint">Swim <kbd>WASD</kbd> / <kbd>Arrows</kbd></span>
-        <span class="divider">&bull;</span>
-        <span class="hint"><kbd>Space</kbd> Pause</span>
       </div>
     </footer>
   </div>
@@ -48,6 +49,7 @@
   <script defer src="js/input.js"></script>
   <script defer src="js/diver.js"></script>
   <script defer src="js/coralSelection.js"></script>
+  <script defer src="js/placement.js"></script>
   <script defer src="js/game.js"></script>
   <script defer src="js/main.js"></script>
 </body>

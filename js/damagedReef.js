@@ -83,6 +83,13 @@
 
     update(dt) {
       this.time += dt;
+      for (const section of this.sections) {
+        for (const slot of section.slots) {
+          if (slot.plantedCoral) {
+            slot.plantedCoral.age += dt;
+          }
+        }
+      }
     }
 
     getSections() {
@@ -125,18 +132,82 @@
       return bestSlot;
     }
 
-    render(ctx, selectedSpeciesId = null) {
+    findSlotNear(x, y, maxDistance = 42) {
+      let bestSlot = null;
+      let bestDist = maxDistance;
+
+      for (const slot of this.getAllSlots()) {
+        const dist = Math.hypot(slot.x - x, slot.y - y);
+        if (dist <= bestDist) {
+          bestDist = dist;
+          bestSlot = slot;
+        }
+      }
+      return bestSlot;
+    }
+
+    plantCoral(slotId, speciesId) {
+      for (const section of this.sections) {
+        const slot = section.slots.find((item) => item.id === slotId);
+        if (!slot) continue;
+
+        if (slot.plantedCoral !== null) {
+          return { ok: false, reason: "occupied", slot, section };
+        }
+        if (slot.requiredSpecies !== speciesId) {
+          return {
+            ok: false,
+            reason: "mismatch",
+            requiredSpecies: slot.requiredSpecies,
+            requiredName: section.species.name,
+            slot,
+            section,
+          };
+        }
+
+        slot.plantedCoral = {
+          speciesId,
+          age: 0,
+          swayPhase: (slot.x * 0.05) % (Math.PI * 2),
+        };
+
+        const sectionRestored = section.slots.every(
+          (item) => item.plantedCoral !== null
+        );
+        return { ok: true, slot, section, sectionRestored };
+      }
+
+      return { ok: false, reason: "not_found" };
+    }
+
+    render(ctx, stateOrSelectedId = null) {
+      const state =
+        typeof stateOrSelectedId === "string" || stateOrSelectedId === null
+          ? { selectedSpeciesId: stateOrSelectedId }
+          : stateOrSelectedId;
+
+      const selectedSpeciesId = state.selectedSpeciesId || null;
+      const hoverSlotId = state.hoverSlotId || null;
+      const activeSpeciesId = state.activeSpeciesId || selectedSpeciesId;
+
       ctx.save();
       for (const section of this.sections) {
         const isMatchingSelection =
-          selectedSpeciesId !== null &&
-          section.requiredSpecies === selectedSpeciesId;
+          activeSpeciesId !== null &&
+          section.requiredSpecies === activeSpeciesId;
         const hasEmptySlots = section.slots.some(
           (slot) => slot.plantedCoral === null
         );
 
         this._drawBleachedBase(ctx, section, hasEmptySlots);
-        this._drawPlacementSlots(ctx, section, isMatchingSelection);
+        this._drawPlacementSlots(
+          ctx,
+          section,
+          isMatchingSelection,
+          hoverSlotId,
+          activeSpeciesId
+        );
+        this._drawPlantedCorals(ctx, section);
         this._drawRequirementLabel(ctx, section, isMatchingSelection);
       }
       ctx.restore();
@@ -197,27 +268,39 @@
       ctx.restore();
     }
 
-    _drawPlacementSlots(ctx, section, isMatchingSelection) {
+    _drawPlacementSlots(
+      ctx,
+      section,
+      isMatchingSelection,
+      hoverSlotId = null,
+      activeSpeciesId = null
+    ) {
       const pulse = 0.55 + 0.45 * Math.sin(this.time * 3.1 + section.x * 0.02);
       const species = section.species;
 
       for (const slot of section.slots) {
         if (slot.plantedCoral !== null) continue;
 
+        const isHovered = slot.id === hoverSlotId;
+        const isValidHover = isHovered && activeSpeciesId === slot.requiredSpecies;
+        const isMismatchHover = isHovered && activeSpeciesId && activeSpeciesId !== slot.requiredSpecies;
+
         ctx.save();
         ctx.translate(slot.x, slot.y);
 
-        // Outer glow when matching selected coral
-        if (isMatchingSelection) {
-          ctx.fillStyle = `${species.accentColor}30`;
+        // Outer glow when matching selected coral or hovered
+        if (isMatchingSelection || isHovered) {
+          ctx.fillStyle = isMismatchHover
+            ? "rgba(255, 110, 100, 0.25)"
+            : `${species.accentColor}38`;
           ctx.beginPath();
-          ctx.ellipse(0, 0, 22, 10.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, 0, isHovered ? 24 : 22, isHovered ? 12 : 10.5, 0, 0, Math.PI * 2);
           ctx.fill();
         }
 
         // Empty placement pad fill
         ctx.fillStyle = isMatchingSelection
-          ? "rgba(8, 52, 76, 0.52)"
+          ? "rgba(8, 52, 76, 0.56)"
           : "rgba(10, 34, 52, 0.42)";
         ctx.beginPath();
         ctx.ellipse(0, 0, 17, 7.5, 0, 0, Math.PI * 2);
@@ -226,8 +309,12 @@
         // Dashed empty placement boundary
         ctx.setLineDash([4, 3]);
         ctx.lineDashOffset = -this.time * 10;
-        ctx.lineWidth = isMatchingSelection ? 2 : 1.5;
-        ctx.strokeStyle = isMatchingSelection
+        ctx.lineWidth = isHovered ? 2.4 : isMatchingSelection ? 2 : 1.5;
+        ctx.strokeStyle = isMismatchHover
+          ? "#ff7a6b"
+          : isValidHover
+          ? "#9effd6"
+          : isMatchingSelection
           ? species.accentColor
           : `rgba(220, 246, 255, ${0.42 + pulse * 0.28})`;
         ctx.beginPath();
@@ -235,10 +322,35 @@
         ctx.stroke();
         ctx.setLineDash([]);
 
-        // Subtle ghost silhouette + '+' marker inside the empty spot
-        this._drawGhostMarker(ctx, species, isMatchingSelection ? 0.92 : 0.62);
+        if (isValidHover) {
+          drawCoralSpecimen(ctx, species.id, 0, 2, 0.9, this.time, 0.55);
+        } else {
+          this._drawGhostMarker(ctx, species, isMatchingSelection ? 0.92 : 0.62);
+        }
 
         ctx.restore();
+      }
+    }
+
+    _drawPlantedCorals(ctx, section) {
+      for (const slot of section.slots) {
+        if (!slot.plantedCoral) continue;
+
+        const planted = slot.plantedCoral;
+        const t = clamp(planted.age / 0.42, 0, 1);
+        // Overshoot spring pop-in curve
+        const popScale =
+          t < 1 ? 0.25 + 0.75 * (1 - Math.pow(1 - t, 3) * Math.cos(t * Math.PI * 1.4)) : 1;
+
+        drawCoralSpecimen(
+          ctx,
+          planted.speciesId,
+          slot.x,
+          slot.y + 2,
+          popScale,
+          this.time + planted.swayPhase,
+          1
+        );
       }
     }
 
@@ -327,5 +439,154 @@
     }
   }
 
+  function drawCoralSpecimen(ctx, speciesId, x, y, scale = 1, time = 0, alpha = 1) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha *= alpha;
+
+    const sway = Math.sin(time * 1.5) * 2.2;
+
+    if (speciesId === "brain") {
+      const grad = ctx.createRadialGradient(-5, -14, 3, 0, -4, 22);
+      grad.addColorStop(0, "#ffe8a3");
+      grad.addColorStop(0.55, "#f4a261");
+      grad.addColorStop(1, "#b3582d");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 18, 15, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.save();
+      ctx.clip();
+      ctx.strokeStyle = "#ffe8a3";
+      ctx.lineWidth = 1.8;
+      for (let row = -11; row < 0; row += 4.6) {
+        ctx.beginPath();
+        for (let px = -18; px <= 18; px += 4) {
+          const py = row + Math.sin(px * 0.4 + row) * 1.6;
+          if (px === -18) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (speciesId === "staghorn") {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      const branches = [
+        [0, 0, -3 + sway * 0.3, -15, -13 + sway, -30],
+        [-3 + sway * 0.3, -15, -15 + sway, -20, -20 + sway, -28],
+        [0, 0, 1 + sway * 0.3, -18, 1 + sway, -36],
+        [1 + sway * 0.5, -22, 10 + sway, -28, 12 + sway, -35],
+        [0, 0, 8 + sway * 0.3, -13, 16 + sway, -24],
+      ];
+
+      ctx.strokeStyle = "#b83b4a";
+      ctx.lineWidth = 6;
+      for (const [x0, y0, cx, cy, x1, y1] of branches) {
+        ctx.beginPath();
+        ctx.moveTo(x0 + 1, y0);
+        ctx.quadraticCurveTo(cx + 1, cy, x1 + 1, y1);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = "#ff6b6b";
+      ctx.lineWidth = 4.5;
+      for (const [x0, y0, cx, cy, x1, y1] of branches) {
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.quadraticCurveTo(cx, cy, x1, y1);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#ffd166";
+      for (const [, , , , x1, y1] of branches) {
+        ctx.beginPath();
+        ctx.arc(x1, y1, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (speciesId === "mushroom") {
+      // Stem
+      ctx.fillStyle = "#ffd6e0";
+      ctx.beginPath();
+      ctx.roundRect(-4.5, -14, 9, 14, 4);
+      ctx.fill();
+
+      // Cap
+      const capGrad = ctx.createRadialGradient(-4, -22, 2, 0, -14, 20);
+      capGrad.addColorStop(0, "#ffb3c6");
+      capGrad.addColorStop(0.6, "#ff758f");
+      capGrad.addColorStop(1, "#c9184a");
+      ctx.fillStyle = capGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -12, 18, 13, 0, Math.PI, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pastel spots
+      ctx.fillStyle = "#fff0f3";
+      for (const [sx, sy, sr] of [[-7, -18, 2.2], [2, -21, 1.9], [9, -16, 1.8]]) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (speciesId === "seaFan") {
+      ctx.lineCap = "round";
+      const fanSway = sway * 1.4;
+      for (let i = 0; i < 6; i++) {
+        const t = i / 5 - 0.5;
+        const endX = t * 32 + fanSway;
+        const endY = -36 * (0.78 + (1 - Math.abs(t) * 2) * 0.22);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(t * 12 + fanSway * 0.4, -18, endX, endY);
+        ctx.strokeStyle = "#ff9f1c";
+        ctx.lineWidth = 2.1;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffe066";
+        ctx.beginPath();
+        ctx.arc(endX, endY, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "rgba(255, 224, 102, 0.55)";
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.arc(fanSway * 0.4, -6, 18, -Math.PI * 0.82, -Math.PI * 0.18);
+      ctx.stroke();
+    } else if (speciesId === "table") {
+      // Trunk
+      ctx.fillStyle = "#167a72";
+      ctx.beginPath();
+      ctx.roundRect(-3.5, -18, 7, 18, 3);
+      ctx.fill();
+
+      // Lower shelf
+      ctx.fillStyle = "#2ec4b6";
+      ctx.beginPath();
+      ctx.ellipse(0, -16, 19, 5.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#9bf6e8";
+      ctx.beginPath();
+      ctx.ellipse(0, -17.5, 17, 3.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Upper offset shelf
+      ctx.fillStyle = "#2ec4b6";
+      ctx.beginPath();
+      ctx.ellipse(3, -24, 12, 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#cbfbf3";
+      ctx.beginPath();
+      ctx.ellipse(3, -25.2, 10.5, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  CoralBuilder.drawCoralSpecimen = drawCoralSpecimen;
   CoralBuilder.DamagedReef = DamagedReef;
 })(window);

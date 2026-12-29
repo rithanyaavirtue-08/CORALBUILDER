@@ -10,6 +10,7 @@
   const Diver = CoralBuilder.Diver;
   const CoralSelection = CoralBuilder.CoralSelection;
   const DamagedReef = CoralBuilder.DamagedReef;
+  const CoralPlacement = CoralBuilder.CoralPlacement;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -18,6 +19,7 @@
       this.onFpsUpdate = options.onFpsUpdate || null;
       this.onPauseChange = options.onPauseChange || null;
       this.onCoralSelect = options.onCoralSelect || null;
+      this.onProgressChange = options.onProgressChange || null;
 
       this.width = 0;
       this.height = 0;
@@ -57,7 +59,30 @@
             this.onCoralSelect(selected);
           }
         },
+        onCardPointerDown: (speciesId, event) => {
+          if (this.placement) {
+            this.placement.startCardDrag(speciesId, event);
+          }
+        },
       });
+      this.placement = new CoralPlacement({
+        canvas: this.canvas,
+        damagedReef: this.damagedReef,
+        coralSelection: this.coralSelection,
+        isPausedFn: () => this.isPaused,
+        onSpawnBubble: (x, y, bubbleOptions) => {
+          this.bubbles.spawnBubble(x, y, bubbleOptions);
+        },
+        onProgressChange: (progress) => {
+          if (this.onProgressChange) {
+            this.onProgressChange(progress);
+          }
+        },
+      });
+
+      if (this.onProgressChange) {
+        this.onProgressChange(this.damagedReef.getProgress());
+      }
     }
 
     resize() {
@@ -180,8 +205,7 @@
         this._getWorldBounds()
       );
       this.bubbles.update(dt);
-
-      // Phase 6+ hook: handle coral planting in damaged reef slots & ecosystem scoring here.
+      this.placement.update(dt);
     }
 
     render() {
@@ -194,19 +218,19 @@
       // 2. Sculpted seabed, rocks, sea plants, and colorful reef corals
       this.seabed.render(ctx);
 
-      // 3. Damaged reef sections with empty placement areas & required species labels
-      const selected = this.coralSelection.getSelected();
-      this.damagedReef.render(ctx, selected ? selected.id : null);
+      // 3. Damaged reef sections, empty placement areas, & newly planted corals
+      this.damagedReef.render(ctx, this.placement.getRenderState());
 
       // 4. Cute underwater diver character
       this.diver.render(ctx);
 
-      // 4. Ambient, vent-emitted, and diver regulator rising bubbles
+      // 5. Ambient, vent-emitted, and diver regulator rising bubbles
       this.bubbles.render(ctx);
 
-      // 5. Phase 4+ hook: render interactive coral placement & reef creatures here.
+      // 6. Drag ghost preview, restoration sparkles, and placement feedback
+      this.placement.render(ctx);
 
-      // 6. Pause overlay
+      // 7. Pause overlay
       if (this.isPaused) {
         this._renderPauseOverlay(ctx);
       }

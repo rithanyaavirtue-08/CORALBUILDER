@@ -68,6 +68,7 @@
       this.panelEl = options.panelEl || null;
       this.onSelect = options.onSelect || null;
       this.onInventoryChange = options.onInventoryChange || null;
+      this.onCardPointerDown = options.onCardPointerDown || null;
 
       this.counts = new Map();
       for (const item of this.catalog) {
@@ -125,18 +126,22 @@
       return this.select(match.id);
     }
 
-    consumeSelected() {
-      if (!this.selectedId) return false;
-      const current = this.getCount(this.selectedId);
+    consumeById(id) {
+      if (!id) return false;
+      const current = this.getCount(id);
       if (current <= 0) return false;
 
-      this.counts.set(this.selectedId, current - 1);
+      this.counts.set(id, current - 1);
       this.updatePanelState();
 
       if (this.onInventoryChange) {
         this.onInventoryChange(this.getItems());
       }
       return true;
+    }
+
+    consumeSelected() {
+      return this.consumeById(this.selectedId);
     }
 
     addCount(id, amount = 1) {
@@ -170,6 +175,12 @@
           <span class="coral-name">${item.shortName}</span>
           <span class="coral-count" data-role="count"></span>
         `;
+
+        btn.addEventListener("pointerdown", (event) => {
+          if (this.onCardPointerDown) {
+            this.onCardPointerDown(item.id, event);
+          }
+        });
 
         btn.addEventListener("click", () => {
           this.select(item.id);

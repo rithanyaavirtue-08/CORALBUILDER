@@ -8,6 +8,7 @@
     const fpsEl = document.getElementById("fps-counter");
     const pauseBtn = document.getElementById("pause-btn");
     const coralPanelEl = document.getElementById("coral-panel");
+    const reefProgressEl = document.getElementById("reef-progress");
 
     if (!canvas) {
       console.error("CORAL BUILDER: #game-canvas element not found.");
@@ -25,6 +26,15 @@
         if (pauseBtn) {
           pauseBtn.textContent = isPaused ? "Resume" : "Pause";
           pauseBtn.setAttribute("aria-pressed", String(isPaused));
+        }
+      },
+      onProgressChange(progress) {
+        if (reefProgressEl) {
+          const isComplete = progress.remaining === 0;
+          reefProgressEl.textContent = isComplete
+            ? `Reef: ${progress.restored} / ${progress.total} Restored!`
+            : `Reef: ${progress.restored} / ${progress.total}`;
+          reefProgressEl.classList.toggle("is-complete", isComplete);
         }
       },
     });

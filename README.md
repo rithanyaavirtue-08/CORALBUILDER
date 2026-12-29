@@ -25,6 +25,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Damaged Reef Sections** (`js/damagedReef.js`, `js/config.js`): Five bleached reef sections across the seabed (`West Ridge`, `Sunken Shelf`, `Center Atoll`, `Tidal Terrace`, `East Lagoon`), each containing dashed empty placement areas.
 - **Species Requirements Display**: Each damaged section displays a clear badge showing which coral species it requires (`Brain`, `Staghorn`, `Mushroom`, `Sea Fan`, `Table`) along with empty slot indicators, highlighting automatically when the matching coral is selected.
 
+### Phase 6 — Coral Placement
+- **Drag-and-Drop & Click-to-Place** (`js/placement.js`, `js/coralSelection.js`): Select and drag any coral card from the selection panel onto a matching damaged reef placement area, or select a coral (`1`–`5` or click) and click directly on an empty placement pad to plant it.
+- **Growth & Restoration Feedback** (`js/damagedReef.js`, `index.html`): Planted corals spring-pop into view, decrement available inventory counts, emit restoration sparkle bursts and bubbles, restore bleached reef sections, and update the live `Reef: X / 10` progress pill.
+
 ## Project Structure
 
 ```text
@@ -42,6 +46,7 @@ CORALBUILDER/
     ├── input.js
     ├── diver.js
     ├── coralSelection.js
+    ├── placement.js
     ├── game.js
     └── main.js
 ```
