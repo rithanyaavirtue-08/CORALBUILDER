@@ -11,12 +11,17 @@
     <canvas id="game-canvas" aria-label="Coral Builder underwater canvas"></canvas>
 
     <header class="hud-top">
-      <div class="brand-badge">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h1>CORAL BUILDER</h1>
+      <div class="hud-left">
+        <div class="brand-badge">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>CORAL BUILDER</h1>
+        </div>
+        <span id="level-pill" class="hud-pill hud-level">Lv 1 &middot; Calm Lagoon</span>
+        <span id="current-pill" class="hud-pill hud-current" hidden>Current: Calm</span>
       </div>
       <div class="hud-controls">
-        <span id="reef-progress" class="hud-pill hud-progress" title="Restored reef slots">Reef: 0 / 10</span>
+        <span id="score-pill" class="hud-pill hud-score" title="Total Score">Score: 0</span>
+        <span id="reef-progress" class="hud-pill hud-progress" title="Restored reef slots">Reef: 0 / 10 (0%)</span>
         <span id="fps-counter" class="hud-pill" title="Frames per second">60 FPS</span>
         <button id="pause-btn" class="hud-btn" type="button" aria-pressed="false">
           Pause
@@ -29,13 +34,51 @@
       <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></div>
     </section>
 
+    <div id="completion-modal" class="completion-modal" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
+      <div class="completion-card">
+        <span id="completion-badge" class="completion-badge">Reef Restored!</span>
+        <h2 id="completion-title">Level 1 Complete!</h2>
+        <p id="completion-subtitle" class="completion-subtitle">
+          All damaged coral sections have been restored. Level 2: Ocean Current Challenge is now unlocked!
+        </p>
+
+        <div class="completion-stats">
+          <div class="stat-tile">
+            <span class="stat-label">Restoration</span>
+            <strong id="stat-restoration" class="stat-value">100%</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Score</span>
+            <strong id="stat-score" class="stat-value">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Best Streak</span>
+            <strong id="stat-streak" class="stat-value">0</strong>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Accuracy</span>
+            <strong id="stat-accuracy" class="stat-value">100%</strong>
+          </div>
+        </div>
+
+        <div class="completion-actions">
+          <button id="next-level-btn" class="modal-btn modal-btn-primary" type="button">
+            Unlock &amp; Start Level 2
+          </button>
+          <button id="replay-level-btn" class="modal-btn modal-btn-secondary" type="button">
+            Replay Level
+          </button>
+        </div>
+      </div>
+    </div>
+
     <footer class="hud-bottom">
       <div class="status-pill">
-        <span>Phase 7 &middot; Species Matching</span>
-        <span class="divider">&bull;</span>
-        <span class="hint">Match Coral Species to Damaged Section</span>
+        <span id="phase-status">Phase 8 &middot; Restoration &amp; Ocean Currents</span>
         <span class="divider">&bull;</span>
         <span class="hint">Drag or Click to Plant</span>
+        <span class="divider">&bull;</span>
+        <span class="hint">Select <kbd>1</kbd>-<kbd>5</kbd></span>
         <span class="divider">&bull;</span>
         <span class="hint">Swim <kbd>WASD</kbd> / <kbd>Arrows</kbd></span>
       </div>
@@ -44,6 +87,7 @@
 
   <script defer src="js/config.js"></script>
   <script defer src="js/background.js"></script>
+  <script defer src="js/oceanCurrent.js"></script>
   <script defer src="js/seabed.js"></script>
   <script defer src="js/damagedReef.js"></script>
   <script defer src="js/bubbles.js"></script>
@@ -51,6 +95,7 @@
   <script defer src="js/diver.js"></script>
   <script defer src="js/coralSelection.js"></script>
   <script defer src="js/placement.js"></script>
+  <script defer src="js/progression.js"></script>
   <script defer src="js/game.js"></script>
   <script defer src="js/main.js"></script>
 </body>

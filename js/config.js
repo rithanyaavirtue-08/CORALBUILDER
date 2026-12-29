@@ -157,6 +157,102 @@
         },
       ],
     },
+    scoring: {
+      correctPlacement: 100,
+      streakBonus: 25,
+      sectionBonus: 150,
+      incorrectPenalty: 15,
+      levelClearBonus: 300,
+    },
+    levels: [
+      {
+        id: 1,
+        name: "Calm Lagoon",
+        subtitle: "Restore all 5 damaged reef sections to unlock Level 2.",
+        hasCurrents: false,
+        coralCounts: {
+          brain: 5,
+          staghorn: 6,
+          mushroom: 5,
+          seaFan: 4,
+          table: 3,
+        },
+        sections: null, // Uses damagedReef.sections
+      },
+      {
+        id: 2,
+        name: "Ocean Current Challenge",
+        subtitle: "Swim against shifting ocean currents to restore the outer reef!",
+        hasCurrents: true,
+        current: {
+          baseSpeed: 105,
+          surgeAmplitude: 55,
+          cyclePeriod: 7.5,
+          verticalAmplitude: 24,
+        },
+        coralCounts: {
+          brain: 4,
+          staghorn: 5,
+          mushroom: 4,
+          seaFan: 5,
+          table: 4,
+        },
+        sections: [
+          {
+            id: "l2-crest",
+            name: "Current Crest",
+            xRatio: 0.13,
+            requiredSpecies: "staghorn",
+            slots: [
+              { id: "l2-crest-1", offsetX: -30, offsetY: 1 },
+              { id: "l2-crest-2", offsetX: 0, offsetY: -2 },
+              { id: "l2-crest-3", offsetX: 30, offsetY: 2 },
+            ],
+          },
+          {
+            id: "l2-valley",
+            name: "Drift Valley",
+            xRatio: 0.315,
+            requiredSpecies: "brain",
+            slots: [
+              { id: "l2-valley-1", offsetX: -24, offsetY: 1 },
+              { id: "l2-valley-2", offsetX: 24, offsetY: 3 },
+            ],
+          },
+          {
+            id: "l2-arch",
+            name: "Surge Arch",
+            xRatio: 0.5,
+            requiredSpecies: "seaFan",
+            slots: [
+              { id: "l2-arch-1", offsetX: -30, offsetY: 0 },
+              { id: "l2-arch-2", offsetX: 0, offsetY: 3 },
+              { id: "l2-arch-3", offsetX: 30, offsetY: 0 },
+            ],
+          },
+          {
+            id: "l2-eddy",
+            name: "Eddy Basin",
+            xRatio: 0.685,
+            requiredSpecies: "mushroom",
+            slots: [
+              { id: "l2-eddy-1", offsetX: -24, offsetY: 2 },
+              { id: "l2-eddy-2", offsetX: 24, offsetY: -1 },
+            ],
+          },
+          {
+            id: "l2-dropoff",
+            name: "Outer Dropoff",
+            xRatio: 0.87,
+            requiredSpecies: "table",
+            slots: [
+              { id: "l2-dropoff-1", offsetX: -24, offsetY: 0 },
+              { id: "l2-dropoff-2", offsetX: 24, offsetY: 2 },
+            ],
+          },
+        ],
+      },
+    ],
     seabed: {
       heightRatio: 0.16,
       minHeight: 86,

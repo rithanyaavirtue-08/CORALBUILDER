@@ -29,7 +29,7 @@
       this.onSpawnBubble = options.onSpawnBubble || null;
     }
 
-    update(dt, inputVector, bounds) {
+    update(dt, inputVector, bounds, currentForce = null) {
       this.time += dt;
 
       const dirX = inputVector ? inputVector.x : 0;
@@ -53,8 +53,11 @@
         if (Math.abs(this.vy) < 0.5) this.vy = 0;
       }
 
-      this.x += this.vx * dt;
-      this.y += this.vy * dt;
+      const currentVx = currentForce ? currentForce.vx || 0 : 0;
+      const currentVy = currentForce ? currentForce.vy || 0 : 0;
+
+      this.x += (this.vx + currentVx * 0.55) * dt;
+      this.y += (this.vy + currentVy * 0.45) * dt;
 
       this.clampToBounds(bounds);
 

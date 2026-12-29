@@ -33,6 +33,11 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Strict Species Validation** (`js/damagedReef.js`, `js/placement.js`): Only accepts the required coral species for each damaged reef section; mismatched drops or clicks are rejected without consuming coral inventory.
 - **Green & Red Feedback** (`js/damagedReef.js`, `js/placement.js`, `index.html`, `css/style.css`): Correct placements show emerald-green slot ripples, green sparkle bursts, green floating pills, and a green HUD banner; incorrect placements trigger crimson-red slot shake/cross indicators, red burst particles, red floating pills, and a red HUD banner.
 
+### Phase 8 — Level 2 Ocean Current Challenges, Score & Completion Screen
+- **Restoration Progress & Score** (`js/progression.js`, `index.html`): Tracks live restoration percentage (`Reef: X / N (%)`), score (`+100` per match, streak bonuses, section bonuses, level clear bonus, `-15` mismatch penalty), accuracy, and best streak.
+- **Completion Screen & Level 2 Unlock** (`index.html`, `css/style.css`, `js/main.js`): Displays a completion summary modal once all required reef sections are restored, unlocking **Level 2: Ocean Current Challenge**.
+- **Ocean Current Challenges** (`js/oceanCurrent.js`, `js/diver.js`, `js/config.js`): Level 2 introduces shifting underwater current streamlines and physical current drift that pushes the diver across 12 outer-reef placement slots.
+
 ## Project Structure
 
 ```text
@@ -44,6 +49,7 @@ CORALBUILDER/
 └── js/
     ├── config.js
     ├── background.js
+    ├── oceanCurrent.js
     ├── seabed.js
     ├── damagedReef.js
     ├── bubbles.js
@@ -51,6 +57,7 @@ CORALBUILDER/
     ├── diver.js
     ├── coralSelection.js
     ├── placement.js
+    ├── progression.js
     ├── game.js
     └── main.js
 ```

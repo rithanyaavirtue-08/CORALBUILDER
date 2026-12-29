@@ -11,6 +11,8 @@
   const CoralSelection = CoralBuilder.CoralSelection;
   const DamagedReef = CoralBuilder.DamagedReef;
   const CoralPlacement = CoralBuilder.CoralPlacement;
+  const OceanCurrentSystem = CoralBuilder.OceanCurrentSystem;
+  const ProgressionManager = CoralBuilder.ProgressionManager;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -21,6 +23,9 @@
       this.onCoralSelect = options.onCoralSelect || null;
       this.onProgressChange = options.onProgressChange || null;
       this.onFeedback = options.onFeedback || null;
+      this.onStateChange = options.onStateChange || null;
+      this.onLevelComplete = options.onLevelComplete || null;
+      this.onCurrentChange = options.onCurrentChange || null;
 
       this.width = 0;
       this.height = 0;
@@ -33,10 +38,13 @@
 
       this._fpsTimer = 0;
       this._fpsFrames = 0;
+      this._lastCurrentLabel = "";
 
       this.resize();
       this.background = new UnderwaterBackground(this.width, this.height);
       this.seabed = new SeabedEnvironment(this.width, this.height);
+      this.oceanCurrent = new OceanCurrentSystem(this.width, this.height);
+      this.progression = new ProgressionManager();
       this.damagedReef = new DamagedReef(
         this.width,
         this.height,
@@ -70,7 +78,7 @@
         canvas: this.canvas,
         damagedReef: this.damagedReef,
         coralSelection: this.coralSelection,
-        isPausedFn: () => this.isPaused,
+        isPausedFn: () => this.isPaused || this.progression.isLevelComplete,
         onSpawnBubble: (x, y, bubbleOptions) => {
           this.bubbles.spawnBubble(x, y, bubbleOptions);
         },
@@ -84,11 +92,82 @@
             this.onFeedback(feedback);
           }
         },
+        onPlacementOutcome: (outcome) => {
+          this._handlePlacementOutcome(outcome);
+        },
       });
 
+      this.startLevel(1, { resetTotalScore: true });
+    }
+
+    _handlePlacementOutcome(outcome) {
+      if (outcome.ok) {
+        const isLevelComplete = outcome.progress.remaining === 0;
+        this.progression.recordCorrect({
+          sectionRestored: outcome.sectionRestored,
+          isLevelComplete,
+        });
+        this._emitStateChange();
+
+        if (isLevelComplete && this.onLevelComplete) {
+          this.onLevelComplete(this.getGameSnapshot());
+        }
+      } else if (outcome.reason === "mismatch") {
+        this.progression.recordIncorrect();
+        this._emitStateChange();
+      }
+    }
+
+    getGameSnapshot() {
+      return this.progression.getSnapshot(this.damagedReef.getProgress());
+    }
+
+    _emitStateChange() {
+      const snapshot = this.getGameSnapshot();
       if (this.onProgressChange) {
         this.onProgressChange(this.damagedReef.getProgress());
       }
+      if (this.onStateChange) {
+        this.onStateChange(snapshot);
+      }
+    }
+
+    startLevel(levelId, options = {}) {
+      if (!this.progression.startLevel(levelId, options)) {
+        return false;
+      }
+
+      const levelConfig = this.progression.getLevelConfig(levelId);
+      this.damagedReef.loadSections(levelConfig.sections);
+      this.coralSelection.resetCounts(levelConfig.coralCounts);
+      this.oceanCurrent.configure(
+        Boolean(levelConfig.hasCurrents),
+        levelConfig.current || null
+      );
+      this.placement.reset();
+      this.input.clear();
+      this.setPaused(false);
+
+      this.diver.x = this.width * 0.5;
+      this.diver.y = this.height * 0.48;
+      this.diver.vx = 0;
+      this.diver.vy = 0;
+      this.diver.clampToBounds(this._getWorldBounds());
+
+      this._lastCurrentLabel = "";
+      if (this.onCurrentChange) {
+        this.onCurrentChange(this.oceanCurrent.getForce(), levelConfig.hasCurrents);
+      }
+      this._emitStateChange();
+      return true;
+    }
+
+    unlockAndStartNextLevel() {
+      const nextId = this.progression.currentLevelId + 1;
+      if (!this.progression.isLevelUnlocked(nextId)) {
+        return false;
+      }
+      return this.startLevel(nextId);
     }
 
     resize() {
@@ -103,6 +182,9 @@
 
       if (this.background) {
         this.background.resize(this.width, this.height);
+      }
+      if (this.oceanCurrent) {
+        this.oceanCurrent.resize(this.width, this.height);
       }
       if (this.seabed) {
         this.seabed.resize(this.width, this.height);
@@ -203,12 +285,23 @@
 
     update(dt) {
       this.background.update(dt);
+      this.oceanCurrent.update(dt);
       this.seabed.update(dt);
       this.damagedReef.update(dt);
+
+      const currentForce = this.oceanCurrent.getForce();
+      if (this.oceanCurrent.enabled && currentForce.directionLabel !== this._lastCurrentLabel) {
+        this._lastCurrentLabel = currentForce.directionLabel;
+        if (this.onCurrentChange) {
+          this.onCurrentChange(currentForce, true);
+        }
+      }
+
       this.diver.update(
         dt,
         this.input.getMovementVector(),
-        this._getWorldBounds()
+        this._getWorldBounds(),
+        currentForce
       );
       this.bubbles.update(dt);
       this.placement.update(dt);
@@ -221,22 +314,25 @@
       // 1. Ocean depth gradient, surface shimmer, light rays, distant ridges, plankton
       this.background.render(ctx, this.seabed.getSeabedTopY());
 
-      // 2. Sculpted seabed, rocks, sea plants, and colorful reef corals
+      // 2. Flowing ocean current streamlines (Level 2)
+      this.oceanCurrent.render(ctx);
+
+      // 3. Sculpted seabed, rocks, sea plants, and colorful reef corals
       this.seabed.render(ctx);
 
-      // 3. Damaged reef sections, empty placement areas, & newly planted corals
+      // 4. Damaged reef sections, empty placement areas, & newly planted corals
       this.damagedReef.render(ctx, this.placement.getRenderState());
 
-      // 4. Cute underwater diver character
+      // 5. Cute underwater diver character
       this.diver.render(ctx);
 
-      // 5. Ambient, vent-emitted, and diver regulator rising bubbles
+      // 6. Ambient, vent-emitted, and diver regulator rising bubbles
       this.bubbles.render(ctx);
 
-      // 6. Drag ghost preview, restoration sparkles, and placement feedback
+      // 7. Drag ghost preview, restoration sparkles, and placement feedback
       this.placement.render(ctx);
 
-      // 7. Pause overlay
+      // 8. Pause overlay
       if (this.isPaused) {
         this._renderPauseOverlay(ctx);
       }

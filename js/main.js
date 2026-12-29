@@ -9,12 +9,74 @@
     const pauseBtn = document.getElementById("pause-btn");
     const coralPanelEl = document.getElementById("coral-panel");
     const reefProgressEl = document.getElementById("reef-progress");
+    const scorePillEl = document.getElementById("score-pill");
+    const levelPillEl = document.getElementById("level-pill");
+    const currentPillEl = document.getElementById("current-pill");
     const feedbackBannerEl = document.getElementById("feedback-banner");
+
+    const completionModalEl = document.getElementById("completion-modal");
+    const completionBadgeEl = document.getElementById("completion-badge");
+    const completionTitleEl = document.getElementById("completion-title");
+    const completionSubtitleEl = document.getElementById("completion-subtitle");
+    const statRestorationEl = document.getElementById("stat-restoration");
+    const statScoreEl = document.getElementById("stat-score");
+    const statStreakEl = document.getElementById("stat-streak");
+    const statAccuracyEl = document.getElementById("stat-accuracy");
+    const nextLevelBtn = document.getElementById("next-level-btn");
+    const replayLevelBtn = document.getElementById("replay-level-btn");
+
     let feedbackTimeoutId = null;
 
     if (!canvas) {
       console.error("CORAL BUILDER: #game-canvas element not found.");
       return;
+    }
+
+    function hideCompletionModal() {
+      if (completionModalEl) {
+        completionModalEl.hidden = true;
+      }
+    }
+
+    function showCompletionModal(snapshot) {
+      if (!completionModalEl) return;
+
+      const isFinalVictory = !snapshot.hasNextLevel;
+      if (completionBadgeEl) {
+        completionBadgeEl.textContent = isFinalVictory
+          ? "Reef Mastered!"
+          : "Level 2 Unlocked!";
+      }
+      if (completionTitleEl) {
+        completionTitleEl.textContent = `Level ${snapshot.levelId} Complete!`;
+      }
+      if (completionSubtitleEl) {
+        completionSubtitleEl.textContent = isFinalVictory
+          ? "You conquered the Ocean Current Challenge and restored every coral reef section!"
+          : "All damaged sections in Calm Lagoon are restored. Swim into Level 2: Ocean Current Challenge!";
+      }
+      if (statRestorationEl) {
+        statRestorationEl.textContent = `${snapshot.percent}% (${snapshot.restored}/${snapshot.total})`;
+      }
+      if (statScoreEl) {
+        statScoreEl.textContent = String(snapshot.score);
+      }
+      if (statStreakEl) {
+        statStreakEl.textContent = String(snapshot.bestStreak);
+      }
+      if (statAccuracyEl) {
+        statAccuracyEl.textContent = `${snapshot.accuracy}%`;
+      }
+      if (nextLevelBtn) {
+        nextLevelBtn.hidden = !(snapshot.hasNextLevel && snapshot.isNextLevelUnlocked);
+      }
+      if (replayLevelBtn) {
+        replayLevelBtn.textContent = isFinalVictory
+          ? "Play Again (Level 1)"
+          : "Replay Level";
+      }
+
+      completionModalEl.hidden = false;
     }
 
     const game = new CoralBuilder.Game(canvas, {
@@ -30,14 +92,30 @@
           pauseBtn.setAttribute("aria-pressed", String(isPaused));
         }
       },
-      onProgressChange(progress) {
+      onStateChange(snapshot) {
+        if (levelPillEl) {
+          levelPillEl.textContent = `Lv ${snapshot.levelId} · ${snapshot.levelName}`;
+        }
+        if (scorePillEl) {
+          scorePillEl.textContent = `Score: ${snapshot.score}`;
+        }
         if (reefProgressEl) {
-          const isComplete = progress.remaining === 0;
+          const isComplete = snapshot.remaining === 0;
           reefProgressEl.textContent = isComplete
-            ? `Reef: ${progress.restored} / ${progress.total} Restored!`
-            : `Reef: ${progress.restored} / ${progress.total}`;
+            ? `Reef: ${snapshot.restored} / ${snapshot.total} (100%)`
+            : `Reef: ${snapshot.restored} / ${snapshot.total} (${snapshot.percent}%)`;
           reefProgressEl.classList.toggle("is-complete", isComplete);
         }
+      },
+      onCurrentChange(force, isEnabled) {
+        if (!currentPillEl) return;
+        currentPillEl.hidden = !isEnabled;
+        if (isEnabled && force) {
+          currentPillEl.textContent = `Current: ${force.directionLabel}`;
+        }
+      },
+      onLevelComplete(snapshot) {
+        showCompletionModal(snapshot);
       },
       onFeedback(feedback) {
         if (!feedbackBannerEl) return;
@@ -55,6 +133,25 @@
         }, 2000);
       },
     });
+
+    if (nextLevelBtn) {
+      nextLevelBtn.addEventListener("click", () => {
+        hideCompletionModal();
+        game.unlockAndStartNextLevel();
+      });
+    }
+
+    if (replayLevelBtn) {
+      replayLevelBtn.addEventListener("click", () => {
+        const snapshot = game.getGameSnapshot();
+        hideCompletionModal();
+        if (!snapshot.hasNextLevel) {
+          game.startLevel(1, { resetTotalScore: true });
+        } else {
+          game.startLevel(snapshot.levelId);
+        }
+      });
+    }
 
     if (pauseBtn) {
       pauseBtn.addEventListener("click", () => {

@@ -12,6 +12,7 @@
       this.onSpawnBubble = options.onSpawnBubble || null;
       this.onProgressChange = options.onProgressChange || null;
       this.onFeedback = options.onFeedback || null;
+      this.onPlacementOutcome = options.onPlacementOutcome || null;
 
       this.time = 0;
       this.pointerX = 0;
@@ -245,6 +246,14 @@
             });
           }
 
+          if (this.onPlacementOutcome) {
+            this.onPlacementOutcome({
+              ok: false,
+              reason: "mismatch",
+              requiredSpecies: nearbySlot.requiredSpecies,
+            });
+          }
+
           return { ok: false, reason: "mismatch", requiredSpecies: nearbySlot.requiredSpecies };
         }
         return { ok: false, reason: "no_slot_nearby" };
@@ -317,11 +326,34 @@
         });
       }
 
+      if (this.onPlacementOutcome) {
+        this.onPlacementOutcome({
+          ok: true,
+          slot: matchingSlot,
+          section: result.section,
+          sectionRestored: result.sectionRestored,
+          progress,
+        });
+      }
+
       if (this.onProgressChange) {
         this.onProgressChange(progress);
       }
 
       return { ok: true, slot: matchingSlot, progress };
+    }
+
+    reset() {
+      this._pendingCardDrag = null;
+      this._canvasPointerDown = null;
+      this.isDragging = false;
+      this.dragSpeciesId = null;
+      this.hoverSlot = null;
+      this.particles = [];
+      this.floatingMessages = [];
+      if (this.canvas) {
+        this.canvas.style.cursor = "default";
+      }
     }
 
     _spawnRestorationEffect(x, y, species) {

@@ -23,8 +23,15 @@
       this._initSections();
     }
 
-    _initSections() {
-      const defs = (Config.damagedReef && Config.damagedReef.sections) || [];
+    loadSections(sectionDefs = null) {
+      this._initSections(sectionDefs);
+    }
+
+    _initSections(sectionDefs = null) {
+      const defs =
+        sectionDefs ||
+        (Config.damagedReef && Config.damagedReef.sections) ||
+        [];
       this.sections = defs.map((def) => {
         const species = this.catalogMap.get(def.requiredSpecies) || {
           id: def.requiredSpecies,
