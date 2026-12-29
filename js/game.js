@@ -4,6 +4,8 @@
   const CoralBuilder = (global.CoralBuilder = global.CoralBuilder || {});
   const Config = CoralBuilder.Config;
   const UnderwaterBackground = CoralBuilder.UnderwaterBackground;
+  const SeabedEnvironment = CoralBuilder.SeabedEnvironment;
+  const BubbleSystem = CoralBuilder.BubbleSystem;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -26,6 +28,12 @@
 
       this.resize();
       this.background = new UnderwaterBackground(this.width, this.height);
+      this.seabed = new SeabedEnvironment(this.width, this.height);
+      this.bubbles = new BubbleSystem(
+        this.width,
+        this.height,
+        this.seabed.getBubbleEmitters()
+      );
     }
 
     resize() {
@@ -41,12 +49,23 @@
       if (this.background) {
         this.background.resize(this.width, this.height);
       }
+      if (this.seabed) {
+        this.seabed.resize(this.width, this.height);
+      }
+      if (this.bubbles && this.seabed) {
+        this.bubbles.resize(
+          this.width,
+          this.height,
+          this.seabed.getBubbleEmitters()
+        );
+      }
     }
 
     start() {
       if (this.isRunning) return;
       this.isRunning = true;
       this.lastTimestamp = performance.now();
+      this.render();
       this.rafId = requestAnimationFrame((ts) => this._loop(ts));
     }
 
@@ -108,20 +127,28 @@
 
     update(dt) {
       this.background.update(dt);
+      this.seabed.update(dt);
+      this.bubbles.update(dt);
 
-      // Phase 2+ hook: update corals, marine life, and water health simulation here.
+      // Phase 3+ hook: update player-placed corals, fish, and ecosystem metrics here.
     }
 
     render() {
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.width, this.height);
 
-      // 1. Animated underwater environment
-      this.background.render(ctx);
+      // 1. Ocean depth gradient, surface shimmer, light rays, distant ridges, plankton
+      this.background.render(ctx, this.seabed.getSeabedTopY());
 
-      // 2. Phase 2+ hook: render placed corals, reef grid, and marine creatures here.
+      // 2. Sculpted seabed, rocks, sea plants, and colorful reef corals
+      this.seabed.render(ctx);
 
-      // 3. Pause overlay badge rendered directly on canvas if paused
+      // 3. Ambient & vent-emitted rising bubbles
+      this.bubbles.render(ctx);
+
+      // 4. Phase 3+ hook: render interactive coral placement & reef creatures here.
+
+      // 5. Pause overlay
       if (this.isPaused) {
         this._renderPauseOverlay(ctx);
       }
