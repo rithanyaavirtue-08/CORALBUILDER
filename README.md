@@ -55,6 +55,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Moving Underwater Obstacles** (`js/obstacles.js`): Animated drifting jellyfish and rotating spiky sea urchins patrol the midwater band in Levels 2 and 3, applying a bounded radial bump impulse and brief cooldown shimmer on diver contact.
 - **Controlled Ocean Current Physics** (`js/oceanCurrent.js`, `js/diver.js`): Adds flowing eddy swirls and smooth, bounded current drift (`maxCurrentDrift`) so the diver feels realistic water resistance while retaining full swimming authority against the current.
 
+### Phase 11 — Advanced Placement & Anti-Overlap Validation
+- **Challenging Placement Zones** (`js/config.js`, `js/damagedReef.js`): Adds elevated reef ledges and tight mixed-species zones (e.g. `Surge Arch`, `Reef Heart`, `Sunlit Plateau`) with per-slot species requirements and narrower snap radii.
+- **Anti-Overlap & Moving-Obstacle Accuracy** (`js/damagedReef.js`, `js/placement.js`): Enforces spatial spacing (`minPlacementSpacing`), blocks double-planting onto occupied slots, and prioritizes direct slot hit-testing so species matching stays exact even while obstacles move across the reef.
+
 ## Project Structure
 
 ```text

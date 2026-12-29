@@ -103,6 +103,7 @@
       },
     ],
     damagedReef: {
+      minPlacementSpacing: 26,
       bleachedColors: {
         base: "#c8d0d6",
         highlight: "#e5ecf0",
@@ -206,7 +207,7 @@
           brain: 4,
           staghorn: 5,
           mushroom: 4,
-          seaFan: 5,
+          seaFan: 4,
           table: 4,
         },
         sections: [
@@ -216,9 +217,9 @@
             xRatio: 0.13,
             requiredSpecies: "staghorn",
             slots: [
-              { id: "l2-crest-1", offsetX: -30, offsetY: 1 },
+              { id: "l2-crest-1", offsetX: -32, offsetY: 1 },
               { id: "l2-crest-2", offsetX: 0, offsetY: -2 },
-              { id: "l2-crest-3", offsetX: 30, offsetY: 2 },
+              { id: "l2-crest-3", offsetX: 32, offsetY: 2 },
             ],
           },
           {
@@ -235,11 +236,14 @@
             id: "l2-arch",
             name: "Surge Arch",
             xRatio: 0.5,
+            yOffset: -6,
+            zoneType: "elevated",
+            snapRadius: 36,
             requiredSpecies: "seaFan",
             slots: [
-              { id: "l2-arch-1", offsetX: -30, offsetY: 0 },
-              { id: "l2-arch-2", offsetX: 0, offsetY: 3 },
-              { id: "l2-arch-3", offsetX: 30, offsetY: 0 },
+              { id: "l2-arch-1", offsetX: -34, offsetY: 2, requiredSpecies: "seaFan" },
+              { id: "l2-arch-2", offsetX: 0, offsetY: -2, requiredSpecies: "staghorn" },
+              { id: "l2-arch-3", offsetX: 34, offsetY: 2, requiredSpecies: "table" },
             ],
           },
           {
@@ -279,9 +283,9 @@
           verticalAmplitude: 28,
         },
         coralCounts: {
-          brain: 5,
+          brain: 6,
           staghorn: 5,
-          mushroom: 5,
+          mushroom: 7,
           seaFan: 4,
           table: 4,
         },
@@ -325,23 +329,27 @@
             name: "Reef Heart",
             xRatio: 0.5,
             yOffset: 42,
+            zoneType: "tight",
+            snapRadius: 34,
             requiredSpecies: "seaFan",
             slots: [
-              { id: "l3-heart-1", offsetX: -32, offsetY: 0 },
-              { id: "l3-heart-2", offsetX: 0, offsetY: 3 },
-              { id: "l3-heart-3", offsetX: 32, offsetY: 0 },
+              { id: "l3-heart-1", offsetX: -34, offsetY: 0, requiredSpecies: "seaFan" },
+              { id: "l3-heart-2", offsetX: 0, offsetY: 3, requiredSpecies: "brain" },
+              { id: "l3-heart-3", offsetX: 34, offsetY: 0, requiredSpecies: "table" },
             ],
           },
           {
             id: "l3-plateau",
             name: "Sunlit Plateau",
             xRatio: 0.63,
-            yOffset: 10,
+            yOffset: -10,
+            zoneType: "elevated",
+            snapRadius: 34,
             requiredSpecies: "table",
             slots: [
-              { id: "l3-plateau-1", offsetX: -32, offsetY: 0 },
-              { id: "l3-plateau-2", offsetX: 0, offsetY: -2 },
-              { id: "l3-plateau-3", offsetX: 32, offsetY: 1 },
+              { id: "l3-plateau-1", offsetX: -34, offsetY: 0, requiredSpecies: "table" },
+              { id: "l3-plateau-2", offsetX: 0, offsetY: -2, requiredSpecies: "staghorn" },
+              { id: "l3-plateau-3", offsetX: 34, offsetY: 1, requiredSpecies: "mushroom" },
             ],
           },
           {

@@ -33,38 +33,55 @@
         (Config.damagedReef && Config.damagedReef.sections) ||
         [];
       this.sections = defs.map((def) => {
-        const species = this.catalogMap.get(def.requiredSpecies) || {
-          id: def.requiredSpecies,
-          name: def.requiredSpecies,
-          shortName: def.requiredSpecies,
-          primaryColor: "#d8e2e8",
-          accentColor: "#ffffff",
-        };
+        const defaultSpecies = this._resolveSpecies(def.requiredSpecies);
+        const slots = (def.slots || []).map((slotDef) => {
+          const reqId = slotDef.requiredSpecies || def.requiredSpecies;
+          return {
+            id: slotDef.id,
+            sectionId: def.id,
+            offsetX: slotDef.offsetX,
+            offsetY: slotDef.offsetY,
+            requiredSpecies: reqId,
+            species: this._resolveSpecies(reqId),
+            snapRadius: slotDef.snapRadius || def.snapRadius || 52,
+            zoneType: slotDef.zoneType || def.zoneType || "standard",
+            x: 0,
+            y: 0,
+            plantedCoral: null,
+            feedback: null,
+          };
+        });
+
+        const uniqueSpecies = new Set(slots.map((s) => s.requiredSpecies));
 
         return {
           id: def.id,
           name: def.name,
           xRatio: def.xRatio,
           yOffset: typeof def.yOffset === "number" ? def.yOffset : 28,
+          zoneType: def.zoneType || "standard",
           requiredSpecies: def.requiredSpecies,
-          species,
+          species: defaultSpecies,
+          isMixedSpecies: uniqueSpecies.size > 1,
           x: 0,
           y: 0,
-          slots: (def.slots || []).map((slotDef) => ({
-            id: slotDef.id,
-            sectionId: def.id,
-            offsetX: slotDef.offsetX,
-            offsetY: slotDef.offsetY,
-            requiredSpecies: def.requiredSpecies,
-            x: 0,
-            y: 0,
-            plantedCoral: null,
-            feedback: null,
-          })),
+          slots,
         };
       });
 
       this._updatePositions();
+    }
+
+    _resolveSpecies(speciesId) {
+      return (
+        this.catalogMap.get(speciesId) || {
+          id: speciesId,
+          name: speciesId,
+          shortName: speciesId,
+          primaryColor: "#d8e2e8",
+          accentColor: "#ffffff",
+        }
+      );
     }
 
     _updatePositions() {
@@ -147,13 +164,30 @@
       };
     }
 
+    hasOverlappingCoral(
+      x,
+      y,
+      excludeSlotId = null,
+      minSpacing = (Config.damagedReef && Config.damagedReef.minPlacementSpacing) || 26
+    ) {
+      for (const slot of this.getAllSlots()) {
+        if (slot.id === excludeSlotId || slot.plantedCoral === null) continue;
+        if (Math.hypot(slot.x - x, slot.y - y) < minSpacing) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     findNearestEmptySlot(x, y, maxDistance = 70, speciesId = null) {
       let bestSlot = null;
       let bestDist = maxDistance;
 
       for (const slot of this.getEmptySlots(speciesId)) {
+        if (this.hasOverlappingCoral(slot.x, slot.y, slot.id)) continue;
+        const allowedDist = Math.min(maxDistance, slot.snapRadius || maxDistance);
         const dist = Math.hypot(slot.x - x, slot.y - y);
-        if (dist <= bestDist) {
+        if (dist <= allowedDist && dist <= bestDist) {
           bestDist = dist;
           bestSlot = slot;
         }
@@ -183,12 +217,15 @@
         if (slot.plantedCoral !== null) {
           return { ok: false, reason: "occupied", slot, section };
         }
+        if (this.hasOverlappingCoral(slot.x, slot.y, slot.id)) {
+          return { ok: false, reason: "overlap", slot, section };
+        }
         if (slot.requiredSpecies !== speciesId) {
           return {
             ok: false,
             reason: "mismatch",
             requiredSpecies: slot.requiredSpecies,
-            requiredName: section.species.name,
+            requiredName: slot.species.name,
             slot,
             section,
           };
@@ -229,7 +266,11 @@
       for (const section of orderedSections) {
         const isMatchingSelection =
           activeSpeciesId !== null &&
-          section.requiredSpecies === activeSpeciesId;
+          section.slots.some(
+            (slot) =>
+              slot.plantedCoral === null &&
+              slot.requiredSpecies === activeSpeciesId
+          );
         const hasEmptySlots = section.slots.some(
           (slot) => slot.plantedCoral === null
         );
@@ -308,16 +349,18 @@
     _drawPlacementSlots(
       ctx,
       section,
-      isMatchingSelection,
+      _sectionMatchesSelection,
       hoverSlotId = null,
       activeSpeciesId = null
     ) {
       const pulse = 0.55 + 0.45 * Math.sin(this.time * 3.1 + section.x * 0.02);
-      const species = section.species;
 
       for (const slot of section.slots) {
         if (slot.plantedCoral !== null) continue;
 
+        const species = slot.species || section.species;
+        const slotMatchesSelection =
+          activeSpeciesId !== null && slot.requiredSpecies === activeSpeciesId;
         const isHovered = slot.id === hoverSlotId;
         const isValidHover = isHovered && activeSpeciesId === slot.requiredSpecies;
         const isMismatchHover = isHovered && activeSpeciesId && activeSpeciesId !== slot.requiredSpecies;
@@ -330,7 +373,7 @@
         ctx.translate(slot.x + shakeX, slot.y);
 
         // Outer glow when matching selected coral, hovered, or rejecting mismatch
-        if (isMatchingSelection || isHovered || hasIncorrectFeedback) {
+        if (slotMatchesSelection || isHovered || hasIncorrectFeedback) {
           ctx.fillStyle =
             isMismatchHover || hasIncorrectFeedback
               ? "rgba(239, 68, 68, 0.32)"
@@ -348,7 +391,7 @@
             ? "rgba(127, 29, 29, 0.56)"
             : isValidHover
             ? "rgba(20, 83, 45, 0.58)"
-            : isMatchingSelection
+            : slotMatchesSelection
             ? "rgba(8, 52, 76, 0.56)"
             : "rgba(10, 34, 52, 0.42)";
         ctx.beginPath();
@@ -358,14 +401,16 @@
         // Dashed empty placement boundary
         ctx.setLineDash([4, 3]);
         ctx.lineDashOffset = -this.time * 10;
-        ctx.lineWidth = isHovered || hasIncorrectFeedback ? 2.4 : isMatchingSelection ? 2 : 1.5;
+        ctx.lineWidth = isHovered || hasIncorrectFeedback ? 2.4 : slotMatchesSelection ? 2 : 1.5;
         ctx.strokeStyle =
           isMismatchHover || hasIncorrectFeedback
             ? "#ef4444"
             : isValidHover
             ? "#4ade80"
-            : isMatchingSelection
+            : slotMatchesSelection
             ? species.accentColor
+            : section.isMixedSpecies
+            ? species.primaryColor
             : `rgba(220, 246, 255, ${0.42 + pulse * 0.28})`;
         ctx.beginPath();
         ctx.ellipse(0, 0, 17, 7.5, 0, 0, Math.PI * 2);
@@ -377,7 +422,20 @@
         } else if (isValidHover) {
           drawCoralSpecimen(ctx, species.id, 0, 2, 0.9, this.time, 0.62);
         } else {
-          this._drawGhostMarker(ctx, species, isMatchingSelection ? 0.92 : 0.62);
+          this._drawGhostMarker(ctx, species, slotMatchesSelection ? 0.92 : 0.68);
+        }
+
+        // Mini species hint badge on hovered mixed-zone slot
+        if (section.isMixedSpecies && isHovered) {
+          ctx.font = '700 10px "Segoe UI", system-ui, sans-serif';
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "rgba(5, 29, 47, 0.88)";
+          ctx.beginPath();
+          ctx.roundRect(-28, 11, 56, 15, 7);
+          ctx.fill();
+          ctx.fillStyle = species.accentColor;
+          ctx.fillText(species.shortName, 0, 18.8);
         }
 
         ctx.restore();
@@ -467,18 +525,21 @@
     }
 
     _drawRequirementLabel(ctx, section, isMatchingSelection) {
-      const { x, y, species, slots } = section;
+      const { x, y, species, slots, isMixedSpecies } = section;
       const emptyCount = slots.filter((s) => s.plantedCoral === null).length;
       if (emptyCount === 0) return;
 
-      const labelText = `Needs: ${species.shortName}`;
+      const labelText = isMixedSpecies
+        ? "Mixed Reef"
+        : `Needs: ${species.shortName}`;
       const badgeY = y - 34;
 
       ctx.save();
       ctx.font = '700 11.5px "Segoe UI", system-ui, sans-serif';
       const textWidth = ctx.measureText(labelText).width;
       const slotsDotsWidth = slots.length * 9 + 4;
-      const pillWidth = Math.ceil(22 + textWidth + slotsDotsWidth + 10);
+      const leftPad = isMixedSpecies ? 10 : 21;
+      const pillWidth = Math.ceil(leftPad + textWidth + slotsDotsWidth + 10);
       const pillHeight = 22;
       const left = x - pillWidth / 2;
       const top = badgeY - pillHeight / 2;
@@ -497,33 +558,43 @@
       ctx.fill();
       ctx.stroke();
 
-      // Species color swatch dot
-      ctx.fillStyle = species.primaryColor;
-      ctx.beginPath();
-      ctx.arc(left + 12, badgeY, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = species.accentColor;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      // Species color swatch dot for single-species zones
+      if (!isMixedSpecies) {
+        ctx.fillStyle = species.primaryColor;
+        ctx.beginPath();
+        ctx.arc(left + 12, badgeY, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = species.accentColor;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
 
       // Required species text
       ctx.fillStyle = "#e9fbff";
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      ctx.fillText(labelText, left + 21, badgeY + 0.5);
+      ctx.fillText(labelText, left + leftPad, badgeY + 0.5);
 
-      // Empty slot dots on the right of the badge
-      const dotsStartX = left + 21 + textWidth + 7;
+      // Per-slot colored requirement dots on the right of the badge
+      const dotsStartX = left + leftPad + textWidth + 7;
       for (let i = 0; i < slots.length; i++) {
-        const isFilled = slots[i].plantedCoral !== null;
+        const slot = slots[i];
+        const slotSpecies = slot.species || species;
+        const isFilled = slot.plantedCoral !== null;
         const cx = dotsStartX + i * 9;
         ctx.beginPath();
-        ctx.arc(cx, badgeY, 2.8, 0, Math.PI * 2);
+        ctx.arc(cx, badgeY, 3.0, 0, Math.PI * 2);
         if (isFilled) {
-          ctx.fillStyle = species.accentColor;
+          ctx.fillStyle = slotSpecies.accentColor;
           ctx.fill();
+        } else if (isMixedSpecies) {
+          ctx.fillStyle = slotSpecies.primaryColor;
+          ctx.fill();
+          ctx.strokeStyle = "#e9fbff";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
         } else {
-          ctx.strokeStyle = species.accentColor;
+          ctx.strokeStyle = slotSpecies.accentColor;
           ctx.lineWidth = 1.2;
           ctx.stroke();
         }

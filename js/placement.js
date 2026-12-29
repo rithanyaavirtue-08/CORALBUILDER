@@ -166,6 +166,11 @@
       }
 
       const activeSpeciesId = this.getActiveSpeciesId();
+      const directSlot = this.damagedReef.findSlotNear(
+        this.pointerX,
+        this.pointerY,
+        22
+      );
       const matchingSlot = activeSpeciesId
         ? this.damagedReef.findNearestEmptySlot(
             this.pointerX,
@@ -176,6 +181,7 @@
         : null;
 
       this.hoverSlot =
+        directSlot ||
         matchingSlot ||
         this.damagedReef.findSlotNear(this.pointerX, this.pointerY, 34);
 
@@ -208,6 +214,30 @@
         return { ok: false, reason: "paused" };
       }
 
+      // Direct hit check prevents overlapping occupied spots or skipping across mixed slots
+      const directSlot = this.damagedReef.findSlotNear(x, y, 22);
+      if (directSlot && directSlot.plantedCoral !== null) {
+        this.damagedReef.triggerSlotFeedback(directSlot.id, "incorrect", 0.75);
+        this._spawnMismatchEffect(directSlot.x, directSlot.y - 6);
+        this._spawnMessage(
+          directSlot.x,
+          directSlot.y - 28,
+          "✕ Spot already planted!",
+          "incorrect"
+        );
+        if (this.onFeedback) {
+          this.onFeedback({
+            type: "incorrect",
+            message: "Cannot overlap — this spot already has a planted coral.",
+          });
+        }
+        return { ok: false, reason: "occupied", slot: directSlot };
+      }
+
+      if (directSlot && directSlot.requiredSpecies !== speciesId) {
+        return this._rejectMismatch(directSlot);
+      }
+
       const matchingSlot = this.damagedReef.findNearestEmptySlot(
         x,
         y,
@@ -218,43 +248,16 @@
       if (!matchingSlot) {
         const nearbySlot = this.damagedReef.findSlotNear(x, y, 42);
         if (nearbySlot && nearbySlot.plantedCoral === null) {
-          const requiredSection = this.damagedReef
-            .getSections()
-            .find((s) => s.id === nearbySlot.sectionId);
-          const reqName = requiredSection
-            ? requiredSection.species.shortName
-            : nearbySlot.requiredSpecies;
-          const reqFullName = requiredSection
-            ? requiredSection.species.name
-            : reqName;
-
-          this.damagedReef.triggerSlotFeedback(nearbySlot.id, "incorrect", 0.9);
-          this._spawnMismatchEffect(nearbySlot.x, nearbySlot.y - 6);
+          return this._rejectMismatch(nearbySlot);
+        }
+        if (nearbySlot && nearbySlot.plantedCoral !== null) {
           this._spawnMessage(
             nearbySlot.x,
-            nearbySlot.y - 30,
-            `✕ Needs ${reqName}`,
+            nearbySlot.y - 28,
+            "✕ Spot already planted!",
             "incorrect"
           );
-
-          if (this.onFeedback) {
-            this.onFeedback({
-              type: "incorrect",
-              message: `Incorrect species — ${
-                requiredSection ? requiredSection.name : "this section"
-              } requires ${reqFullName}.`,
-            });
-          }
-
-          if (this.onPlacementOutcome) {
-            this.onPlacementOutcome({
-              ok: false,
-              reason: "mismatch",
-              requiredSpecies: nearbySlot.requiredSpecies,
-            });
-          }
-
-          return { ok: false, reason: "mismatch", requiredSpecies: nearbySlot.requiredSpecies };
+          return { ok: false, reason: "occupied", slot: nearbySlot };
         }
         return { ok: false, reason: "no_slot_nearby" };
       }
@@ -282,14 +285,24 @@
 
       const result = this.damagedReef.plantCoral(matchingSlot.id, speciesId);
       if (!result.ok) {
+        if (result.reason === "overlap" || result.reason === "occupied") {
+          this.damagedReef.triggerSlotFeedback(matchingSlot.id, "incorrect", 0.75);
+          this._spawnMessage(
+            matchingSlot.x,
+            matchingSlot.y - 28,
+            "✕ Overlapping placement!",
+            "incorrect"
+          );
+        }
         return result;
       }
 
+      const plantedSpecies = result.slot.species || result.section.species;
       this.coralSelection.consumeById(speciesId);
       this._spawnRestorationEffect(
         matchingSlot.x,
         matchingSlot.y - 8,
-        result.section.species
+        plantedSpecies
       );
 
       const progress = this.damagedReef.getProgress();
@@ -311,7 +324,7 @@
         this._spawnMessage(
           matchingSlot.x,
           matchingSlot.y - 30,
-          `✓ +${result.section.species.shortName}`,
+          `✓ +${plantedSpecies.shortName}`,
           "correct"
         );
       }
@@ -321,8 +334,8 @@
           type: "correct",
           message:
             progress.remaining === 0
-              ? `Correct match! ${result.section.species.name} completed the reef!`
-              : `Correct match! Placed ${result.section.species.name} in ${result.section.name}.`,
+              ? `Correct match! ${plantedSpecies.name} completed the reef!`
+              : `Correct match! Placed ${plantedSpecies.name} in ${result.section.name}.`,
         });
       }
 
@@ -341,6 +354,42 @@
       }
 
       return { ok: true, slot: matchingSlot, progress };
+    }
+
+    _rejectMismatch(slot) {
+      const requiredSection = this.damagedReef
+        .getSections()
+        .find((s) => s.id === slot.sectionId);
+      const slotSpecies = slot.species || (requiredSection && requiredSection.species);
+      const reqName = slotSpecies ? slotSpecies.shortName : slot.requiredSpecies;
+      const reqFullName = slotSpecies ? slotSpecies.name : reqName;
+
+      this.damagedReef.triggerSlotFeedback(slot.id, "incorrect", 0.9);
+      this._spawnMismatchEffect(slot.x, slot.y - 6);
+      this._spawnMessage(slot.x, slot.y - 30, `✕ Needs ${reqName}`, "incorrect");
+
+      if (this.onFeedback) {
+        this.onFeedback({
+          type: "incorrect",
+          message: `Incorrect species — ${
+            requiredSection ? requiredSection.name : "this spot"
+          } requires ${reqFullName}.`,
+        });
+      }
+
+      if (this.onPlacementOutcome) {
+        this.onPlacementOutcome({
+          ok: false,
+          reason: "mismatch",
+          requiredSpecies: slot.requiredSpecies,
+        });
+      }
+
+      return {
+        ok: false,
+        reason: "mismatch",
+        requiredSpecies: slot.requiredSpecies,
+      };
     }
 
     reset() {
