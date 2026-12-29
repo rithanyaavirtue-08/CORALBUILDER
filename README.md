@@ -13,6 +13,10 @@ An interactive underwater coral-reef building game built with HTML5 Canvas, CSS,
 - **Seabed, Rocks, Sea Plants & Corals** (`js/seabed.js`, `js/config.js`): Sculpted sandy seabed with pebbles and ripples, mossy reef boulders, swaying kelp ribbons, seagrass tufts, glowing sea anemones, and colorful staghorn, brain, tube, and sea-fan corals.
 - **Bubbles** (`js/bubbles.js`): Ambient rising bubbles plus continuous bubble streams emitted from rock crevices and tube corals.
 
+### Phase 3 — Diver Movement
+- **Cute Underwater Diver** (`js/diver.js`): Expressive rounded diver with glossy cyan visor, blinking eyes, coral-teal wetsuit, mini oxygen tank, kicking flippers, gentle hover bobbing, swimming tilt, and regulator bubbles.
+- **Swimming Controls & Boundaries** (`js/input.js`, `js/game.js`): Normalized `WASD` and Arrow-key swimming with smooth underwater acceleration, water drag, and clamping to screen edges, water surface, and seabed floor.
+
 ## Project Structure
 
 ```text
@@ -26,6 +30,8 @@ CORALBUILDER/
     ├── background.js
     ├── seabed.js
     ├── bubbles.js
+    ├── input.js
+    ├── diver.js
     ├── game.js
     └── main.js
 ```

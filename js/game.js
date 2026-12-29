@@ -6,6 +6,8 @@
   const UnderwaterBackground = CoralBuilder.UnderwaterBackground;
   const SeabedEnvironment = CoralBuilder.SeabedEnvironment;
   const BubbleSystem = CoralBuilder.BubbleSystem;
+  const InputManager = CoralBuilder.InputManager;
+  const Diver = CoralBuilder.Diver;
 
   class Game {
     constructor(canvas, options = {}) {
@@ -34,6 +36,12 @@
         this.height,
         this.seabed.getBubbleEmitters()
       );
+      this.input = new InputManager(global);
+      this.diver = new Diver(this.width * 0.5, this.height * 0.45, {
+        onSpawnBubble: (x, y, bubbleOptions) => {
+          this.bubbles.spawnBubble(x, y, bubbleOptions);
+        },
+      });
     }
 
     resize() {
@@ -59,6 +67,17 @@
           this.seabed.getBubbleEmitters()
         );
       }
+      if (this.diver) {
+        this.diver.clampToBounds(this._getWorldBounds());
+      }
+    }
+
+    _getWorldBounds() {
+      return {
+        width: this.width,
+        height: this.height,
+        getFloorYAt: this.seabed ? (x) => this.seabed.getFloorYAt(x) : null,
+      };
     }
 
     start() {
@@ -80,6 +99,9 @@
     setPaused(paused) {
       if (this.isPaused === paused) return;
       this.isPaused = paused;
+      if (paused && this.input) {
+        this.input.clear();
+      }
       if (!paused) {
         this.lastTimestamp = performance.now();
       }
@@ -128,9 +150,14 @@
     update(dt) {
       this.background.update(dt);
       this.seabed.update(dt);
+      this.diver.update(
+        dt,
+        this.input.getMovementVector(),
+        this._getWorldBounds()
+      );
       this.bubbles.update(dt);
 
-      // Phase 3+ hook: update player-placed corals, fish, and ecosystem metrics here.
+      // Phase 4+ hook: update player-placed corals, fish, and ecosystem metrics here.
     }
 
     render() {
@@ -143,12 +170,15 @@
       // 2. Sculpted seabed, rocks, sea plants, and colorful reef corals
       this.seabed.render(ctx);
 
-      // 3. Ambient & vent-emitted rising bubbles
+      // 3. Cute underwater diver character
+      this.diver.render(ctx);
+
+      // 4. Ambient, vent-emitted, and diver regulator rising bubbles
       this.bubbles.render(ctx);
 
-      // 4. Phase 3+ hook: render interactive coral placement & reef creatures here.
+      // 5. Phase 4+ hook: render interactive coral placement & reef creatures here.
 
-      // 5. Pause overlay
+      // 6. Pause overlay
       if (this.isPaused) {
         this._renderPauseOverlay(ctx);
       }

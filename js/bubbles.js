@@ -77,6 +77,20 @@
       };
     }
 
+    spawnBubble(x, y, options = {}) {
+      this.bubbles.push({
+        type: "stream",
+        x: x + randomRange(-2, 2),
+        y,
+        radius: options.radius || randomRange(2.4, 4.8),
+        speed: options.speed || randomRange(44, 72),
+        wobbleAmp: options.wobbleAmp || randomRange(4, 9),
+        wobbleFreq: options.wobbleFreq || randomRange(2.4, 3.8),
+        phase: randomRange(0, Math.PI * 2),
+        alpha: options.alpha || randomRange(0.45, 0.78),
+      });
+    }
+
     update(dt) {
       for (let i = 0; i < this.emitters.length; i++) {
         this._streamAccumulators[i] += dt * Config.bubbles.streamRate;
